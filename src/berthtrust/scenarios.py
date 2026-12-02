@@ -84,10 +84,9 @@ def select(pool: list[dict]) -> tuple[list[dict], dict]:
 
 
 def residual_pools(ships: pd.DataFrame, cal: dict) -> list[np.ndarray]:
-    """Ship-specific arrival-error samples: spread_i x calibration scores (SPEC v1.4). The same scores give the
-    C2 interval, so C2 and C3 come from one uncertainty model."""
-    z = np.asarray(cal["z"])
-    return [float(sp) * z for sp in ships["spread"]]
+    """Arrival-error samples for each ship: its scale x the calibration scores of its group (SPEC v2.0). The same
+    scores give the C2 interval, so C2 and C3 come from one uncertainty model."""
+    return [float(r.scale) * np.asarray(cal["groups"][r.group]["scores"]) for r in ships.itertuples()]
 
 
 def displays(c: dict, cal: dict) -> dict:
