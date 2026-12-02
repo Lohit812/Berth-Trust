@@ -1,5 +1,10 @@
 # Preregistration: BerthTrust pilot (SPEC v3.2)
 
+> **Status (SPEC v4.0):** no human data will be collected for the current study. It is a computational
+> experiment whose protocol (SPEC §10) was frozen in commit `14ee5b8` before it ran. This preregistration is for
+> the later human validation study. Do not file it until that study is set up.
+
+
 *Ready to file on OSF Registries (template: "Preregistration Template from AsPredicted.org" or "Open-Ended
 Registration"; paste the sections below). Only two items remain: your email, and the ethics line once review is
 obtained. Both are marked ⟨…⟩. File it after the five-person check (G8) and ethics approval, and before the

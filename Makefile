@@ -11,6 +11,7 @@ build:
 	$(PY) scripts/04_scenarios.py
 	$(PY) scripts/05_build_app.py
 	$(PY) scripts/09_precision.py
+	$(PY) scripts/13_simulation_study.py
 test:
 	$(PY) -m pytest -q tests
 	$(PY) scripts/06_test_app.py

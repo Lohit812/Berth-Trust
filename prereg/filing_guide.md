@@ -1,5 +1,10 @@
 # Filing guide
 
+> **Status (SPEC v4.0):** this guide is for the later human study. The simulation study is not preregistered
+> retrospectively. Its protocol's timestamp is the git commit `14ee5b8` (frozen before running). Cite that commit,
+> and publish the repository so the history is visible.
+
+
 ## Order of steps (do not swap these)
 
 1. **Ethics review** (`prereg/ethics_plan.md`). Put the approval line into `experiment/config.json` → `ethics`,

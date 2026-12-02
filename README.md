@@ -1,12 +1,14 @@
 # BerthTrust
 
-**Does showing arrival uncertainty help people know when to override an AI berth plan?** This is a pilot study
-package. The ships, planning situations and uncertainty come from real AIS data for the Port of New York and New
-Jersey (Jan–Oct 2024). Each plan's outcome is its expected waiting under that calibrated uncertainty (controlled
-outcomes).
+**When could showing arrival uncertainty help people override an AI berth plan that is wrong?** This is a
+computational experiment. The ships, planning situations and uncertainty come from real AIS data for the Port
+of New York and New Jersey (Jan–Oct 2024), and each plan's outcome is its expected waiting under that calibrated
+uncertainty. The human part is **simulated**: decision-makers defined by explicit, pre-specified models of how a
+person might use each display (SPEC v4.0 §10). A complete human-study package (app, preregistration, ethics plan)
+is included for later validation with real people.
 
 The rules for what to build, how to build it, how to evaluate it, and what not to build or evaluate are in
-[`SPEC.md`](SPEC.md) (v3.1). Every deviation from v1.0 is in its change log, with the reason. The git history
+[`SPEC.md`](SPEC.md) (v4.0). Every deviation from v1.0 is in its change log, with the reason. The git history
 shows each spec version committed before the data it governs was processed.
 
 ## What is built
@@ -34,7 +36,38 @@ shows each spec version committed before the data it governs was processed.
 | G6 app | **Pass**: scripted run of all three conditions; plans identical across conditions; complete CSV |
 | G7 analysis | **Pass**: recovers simulated AAR/AOR within 0.01 of the truth (tolerance 0.03) |
 | G9 display–truth consistency | **Pass**: the C3 signal agrees with the truth in 20 of 20 scenarios |
-| G8 human pilot | **Not run**: needs 5 real people (your step). A *simulated* five-persona walkthrough led to wording-only fixes (SPEC v3.2, `reports/walkthrough_simulated.md`) |
+| G8 human pilot | **Replaced** by the simulation study (SPEC v4.0). A simulated five-persona walkthrough led to wording-only fixes to the human-study app (v3.2). G8 remains the first step of any later human study |
+
+## Simulation results (SPEC v4.0 §10; simulated decision-makers, not people)
+
+The protocol was frozen in commit `14ee5b8` before any simulation code was written. There are 144 parameter
+cells × 3 conditions × 2,000 agents × 20 scenarios. Full results are in `reports/simulation_study.md` and
+`reports/simulation_grid.csv`.
+
+| Pre-specified summary | Result |
+|---|---|
+| R1: clash-risk display (C3) raises appropriate override by ≥ 0.10 over plan-only (C1) while costing ≤ 0.10 appropriate acceptance | 95% of cells |
+| R2: the same for arrival ranges (C2) | 46% of cells |
+| R3: C3 beats C2 on both override and accuracy | 56% of cells |
+| R4: a display *lowers* accuracy below C1 | C2 in 32% of cells; C3 in 0% |
+| R5: change in expected waiting of chosen plans vs C1 | C2 −0.04 h; C3 −0.22 h per scenario |
+| R6: a 45-person pilot detects the C3 − C1 override gain (4 representative cells) | in 94.5–100% of 200 simulated pilots |
+
+**What the model implies.** These are conditional statements, to be tested with people:
+
+1. **Showing consequences (C3) is the robust choice.** In this model it never lowers accuracy and usually raises
+   appropriate override substantially (mean AOR 0.51 vs 0.09 in C1).
+2. **Showing arrival ranges (C2) is risky.** It raises overrides, but also overrides of *good* plans (mean AAR
+   0.80 vs 0.92). Its accuracy gain depends on how many outcomes a person mentally simulates: −0.03 with one,
+   +0.08 with ten.
+3. **Anchoring on the planned-waiting numbers decides the size of the effect.** With anchoring w = 0.5, C3's
+   override gain falls by more than half (55–60%). C2 then slightly beats it on override at every sensitivity
+   level, though not on accuracy.
+4. **The outcome gains are small** (under 0.25 h per scenario), because the AI's errors in this task are small
+   (0.8–2.3 h). The value lies in reliance, not in hours saved.
+
+So a human study should *measure* anchoring and mental-simulation depth, not just compare conditions. That is a
+concrete design for the first PhD study.
 
 ## What the displays can and cannot tell people
 
@@ -57,11 +90,11 @@ These numbers are reported after selection and were never used for it.
 ```bash
 pip install -r requirements.txt
 make data        # download + clip 305 AIS days (~83 GB transferred, ~400 MB kept, 2–4 h), MD5-verified
-make build       # arrivals -> model -> scenarios -> app (gates G1-G5 reports)
+make build       # arrivals -> model -> scenarios -> app -> simulation study (gate reports)
 make test        # unit tests, leakage test, app run (G6), analysis validation (G7)
 ```
 
-### Running the study
+### Running the later human study
 
 1. Host `experiment/index.html` anywhere static (GitHub Pages, a university server), or send the file.
 2. Give each participant a link with a condition, for example `index.html?c=2&pid=<id>`. Rotate `c=1,2,3`, or
@@ -85,8 +118,13 @@ Before the first participant, follow `prereg/filing_guide.md` in order:
 
 ## Not claimed
 
-The terminal is stylised and outcomes are simulated from calibrated uncertainty. Nothing here shows that a
-display improves real port operations. The model does not beat simple physics with confidence. See SPEC §6–7.
+- **Decision-makers are simulated.** No result is a finding about people: each is a consequence of decision
+  model M under stated parameter ranges (SPEC §10.4).
+- **The terminal is stylised**, and outcomes are simulated from calibrated uncertainty.
+- **Nothing here shows that a display improves real port operations.**
+- **The arrival model does not beat simple physics with confidence.**
+
+See SPEC §6–7 and §10.4.
 
 ## Data
 

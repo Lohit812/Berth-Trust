@@ -1,5 +1,9 @@
 # Ethics plan: BerthTrust pilot
 
+> **Status (SPEC v4.0):** the current study uses simulated decision-makers only, so ethics review is not needed.
+> This plan applies to the later human validation study.
+
+
 *Researched 2026-12-03. This is not legal advice; requirements change, so confirm with the venue and the review
 body before collecting data.*
 
