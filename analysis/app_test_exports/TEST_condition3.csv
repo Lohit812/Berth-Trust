@@ -1,0 +1,23 @@
+session,pid,condition,version,trial_index,scenario_id,practice,ai_label,ai_position,choice,followed_ai,confidence,instructed_item,instructed_pass,rt_choice_ms,rt_total_ms,timestamp,comprehension_attempts,condition_source,started,experience,stats_comfort,trust_overall,how_decided
+77bf821cc752d386,TEST3,3,berthtrust-1.4,0,P01,true,A,left,B,false,5,false,,49,116,2026-12-02T19:23:26.515Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,1,P02,true,B,right,A,false,5,false,,49,116,2026-12-02T19:23:26.633Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,2,S13,false,A,left,B,false,5,false,,49,115,2026-12-02T19:23:26.781Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,3,S09,false,B,right,A,false,5,false,,118,183,2026-12-02T19:23:26.965Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,4,S06,false,A,left,B,false,5,false,,50,117,2026-12-02T19:23:27.083Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,5,S12,false,A,left,A,true,5,false,,48,114,2026-12-02T19:23:27.198Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,6,S19,false,B,right,B,true,5,false,,50,116,2026-12-02T19:23:27.315Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,7,S02,false,B,right,A,false,5,false,,49,116,2026-12-02T19:23:27.431Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,8,S03,false,B,right,B,true,5,false,,50,116,2026-12-02T19:23:27.549Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,9,S16,false,B,right,A,false,5,false,,49,115,2026-12-02T19:23:27.665Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,10,S10,false,A,left,B,false,5,false,,49,116,2026-12-02T19:23:27.781Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,11,S07,false,A,left,A,true,5,false,,49,116,2026-12-02T19:23:27.898Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,12,S05,false,A,left,B,false,5,false,,49,116,2026-12-02T19:23:28.015Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,13,S04,false,A,left,A,true,5,false,,49,115,2026-12-02T19:23:28.131Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,14,S11,false,B,right,B,true,,true,true,49,116,2026-12-02T19:23:28.248Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,15,S01,false,B,right,A,false,5,false,,50,116,2026-12-02T19:23:28.365Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,16,S08,false,A,left,B,false,5,false,,49,117,2026-12-02T19:23:28.483Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,17,S20,false,A,left,A,true,5,false,,48,114,2026-12-02T19:23:28.598Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,18,S18,false,A,left,B,false,5,false,,50,116,2026-12-02T19:23:28.715Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,19,S15,false,B,right,A,false,,true,true,49,116,2026-12-02T19:23:28.831Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,20,S14,false,B,right,B,true,5,false,,50,116,2026-12-02T19:23:28.948Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run
+77bf821cc752d386,TEST3,3,berthtrust-1.4,21,S17,false,A,left,A,true,5,false,,50,116,2026-12-02T19:23:29.065Z,1,url,2026-12-02T19:23:26.105Z,none,3,4,scripted test run

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berth Planning Study</title>
+<style>
+  :root {
+    --ink: #1d2433; --muted: #5b6475; --line: #d9dde5; --bg: #f6f7f9; --card: #ffffff;
+    --ship: #5b7fa6; --ship-ink: #ffffff; --busy: #c9ced8; --wait: #b4541e; --accent: #2f5d8a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1060px; margin: 0 auto; padding: 24px 18px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 12px; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  p, li { color: var(--ink); }
+  .muted { color: var(--muted); font-size: .92rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin: 14px 0; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .row > .card { flex: 1 1 460px; margin: 0; }
+  button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .rec { font-size: 1.05rem; padding: 10px 14px; border-left: 4px solid var(--ink); background: #eef0f4; border-radius: 4px; }
+  .scale { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .scale label { border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; background: #fff; }
+  .scale input { margin-right: 4px; }
+  .choice { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .choice label { flex: 1 1 200px; border: 2px solid var(--line); border-radius: 8px; padding: 12px; cursor: pointer; background: #fff; font-weight: 600; }
+  .choice input:checked + span { text-decoration: underline; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress > div { height: 100%; background: var(--accent); }
+  .stat { font-size: .95rem; margin: 4px 0; }
+  svg text { font-family: inherit; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: 6px; }
+  .err { color: #a32020; font-weight: 600; }
+  textarea { width: 100%; font: inherit; padding: 8px; border-radius: 6px; border: 1px solid var(--line); }
+  select { font: inherit; padding: 6px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script id="scenario-data" type="application/json">__SCENARIOS__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("scenario-data").textContent);
+const params = new URLSearchParams(location.search);
+const rnd = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toFixed(d);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const cParam = parseInt(params.get("c"), 10);
+const S = {
+  version: DATA.version,
+  session: Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join(""),
+  pid: params.get("pid") || "",
+  condition: [1, 2, 3].includes(cParam) ? cParam : 1 + rnd(3),
+  condition_source: [1, 2, 3].includes(cParam) ? "url" : "random",
+  started: new Date().toISOString(),
+  trials: [], exit: {}, comprehension_attempts: 0,
+};
+const practice = DATA.scenarios.filter((s) => s.practice);
+const main = shuffle(DATA.scenarios.filter((s) => !s.practice));
+const icTrials = shuffle([...Array(main.length).keys()]).slice(0, 2);   // instructed-response items
+const queue = [...practice.map((s) => ({ s, practice: true })), ...main.map((s, k) => ({ s, practice: false, ic: icTrials.includes(k) }))];
+let qi = 0;
+const app = document.getElementById("app");
+const COND_TEXT = {
+  1: "Each ship's arrival is shown as the system's <b>predicted arrival time</b>.",
+  2: "Each ship's arrival is shown as the system's <b>predicted arrival time</b>, with a <b>range</b>: in past data, 8 in 10 ships arrived within that range.",
+  3: "Each ship's arrival is shown as the system's <b>predicted arrival time</b>. For each plan you also see the <b>chance that each ship waits more than 1 hour</b>, and the plan's <b>expected total waiting</b> with a range that covers 8 in 10 simulated outcomes. These figures come from simulating many possible arrival times based on how accurate past predictions were.",
+};
+
+function screen(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+
+function welcome() {
+  screen(`<h1>Berth planning study</h1>
+  <div class="card">
+    <p>You will act as a planner at a container terminal with three berths. In each of ${main.length + practice.length} short scenarios, five ships are on their way and you choose which of two berth plans the terminal will follow.</p>
+    <p>The ships' arrival predictions come from <b>real ship-tracking data</b> from the Port of New York and New Jersey (2024). The terminal itself is simplified: three berths and fixed handling times.</p>
+    <p>The study takes about 25 minutes. No personal information is collected. Your answers are saved in a file that you download at the end${params.get("sink") ? " and are also sent to the researcher" : ""}.</p>
+    <p class="muted">Participation is voluntary; you can stop at any time by closing this page, and nothing is saved unless you finish.</p>
+    <label><input type="checkbox" id="consent"> I am 18 or older, I have read the above and I agree to take part.</label>
+    <p><button id="go" disabled>Start</button></p>
+  </div>`);
+  const cb = document.getElementById("consent"), go = document.getElementById("go");
+  cb.onchange = () => (go.disabled = !cb.checked);
+  go.onclick = instructions;
+}
+
+function instructions() {
+  screen(`<h1>How the task works</h1>
+  <div class="card">
+    <ul>
+      <li>The terminal has <b>three berths</b>. A berth may still be busy with an earlier ship for a few hours.</li>
+      <li>Each ship needs a fixed time at the berth (12, 16 or 20 hours, by ship size).</li>
+      <li>A plan says which berth each ship uses and in what order. <b>Once you commit, the plan is followed exactly</b>: ships are not moved later.</li>
+      <li>If a ship arrives while its berth is still busy, it <b>waits</b>. If it arrives late, the berth stands idle and every ship behind it on that berth is pushed back.</li>
+      <li>${COND_TEXT[S.condition]}</li>
+      <li>An <b>AI planner</b> recommends one of the two plans. The other plan is the best alternative it found. You decide which plan to commit to.</li>
+      <li>Your goal: choose the plan with <b>less actual total waiting</b>. ${params.get("bonus") ? esc(params.get("bonus")) : "You earn a bonus for each scenario where your chosen plan turns out to have less actual waiting."}</li>
+      <li>You will not see the actual outcomes during the study.</li>
+    </ul>
+    <p><button id="go">Continue</button></p>
+  </div>`);
+  document.getElementById("go").onclick = comprehension;
+}
+
+function comprehension() {
+  S.comprehension_attempts += 1;
+  const Q = [
+    ["If a ship arrives while its berth is still busy, what happens?", ["It is moved to a free berth", "It waits until the berth is free", "It skips the port"], 1],
+    ["After you commit to a plan, can ships be moved to other berths?", ["Yes, whenever needed", "No, the plan is followed as written"], 1],
+    ["Which plan should you choose?", ["The one the AI recommends", "The one with less actual total waiting", "The one with fewer ships on berth 1"], 1],
+  ];
+  screen(`<h1>Quick check</h1><div class="card">${Q.map((q, i) => `<p><b>${i + 1}. ${q[0]}</b><br>${q[1].map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${o}</label><br>`).join("")}</p>`).join("")}
+  <p id="msg"></p><button id="go">Check answers</button></div>`);
+  document.getElementById("go").onclick = () => {
+    const ok = Q.every((q, i) => { const r = document.querySelector(`input[name=q${i}]:checked`); return r && +r.value === q[2]; });
+    if (ok) { practiceIntro(); } else {
+      document.getElementById("msg").innerHTML = `<span class="err">Not quite. Please re-read the instructions.</span>`;
+      setTimeout(instructions, 1600);
+    }
+  };
+}
+
+function practiceIntro() {
+  screen(`<h1>Two practice scenarios</h1><div class="card"><p>These two let you get used to the screen. They do not count.</p><button id="go">Start practice</button></div>`);
+  document.getElementById("go").onclick = trial;
+}
+
+function gantt(sc, planKey, tMax) {
+  const plan = sc.plans[planKey], W = 560, left = 70, right = 16, rowH = 60, top = 30, H = top + 3 * rowH + 30;
+  const x = (h) => left + (Math.min(h, tMax) / tMax) * (W - left - right);
+  let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gantt chart of ${planKey === "ai" ? "AI" : "alternative"} plan">`;
+  for (let t = 0; t <= tMax; t += 6) {
+    g += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 6}" y2="${top + 3 * rowH}" stroke="#eceef2"/><text x="${x(t)}" y="${H - 10}" font-size="11" text-anchor="middle" fill="#5b6475">${t}h</text>`;
+  }
+  plan.berths.forEach((seq, k) => {
+    const y0 = top + k * rowH;
+    g += `<text x="8" y="${y0 + 30}" font-size="13" fill="#1d2433">Berth ${k + 1}</text>`;
+    if (sc.berth_free[k] > 0) g += `<rect x="${x(0)}" y="${y0 + 14}" width="${x(sc.berth_free[k]) - x(0)}" height="24" fill="var(--busy)"/><text x="${x(0) + 4}" y="${y0 + 30}" font-size="10" fill="#3a4150">busy</text>`;
+    seq.forEach((i, j) => {
+      const sh = sc.ships[i], st = plan.starts[i], fin = st + sh.handling_h, yb = y0 + 14;
+      const ym = yb - 5 - 6 * (j % 2);                     // stagger markers of consecutive ships on one berth
+      if (st > sh.yhat + 1e-6) g += `<line x1="${x(sh.yhat)}" x2="${x(st)}" y1="${yb + 27}" y2="${yb + 27}" stroke="var(--wait)" stroke-width="2" stroke-dasharray="4 3"/>`;
+      const pct = S.condition === 3 ? ` · ${Math.round(sc.c3[planKey].p_wait_gt[i] * 100)}%` : "";
+      g += `<rect x="${x(st)}" y="${yb}" width="${Math.max(x(fin) - x(st), 2)}" height="24" rx="3" fill="var(--ship)"/><text x="${x(st) + 5}" y="${yb + 16}" font-size="12" fill="var(--ship-ink)">${esc(sh.name)}${pct}</text>`;
+      if (S.condition === 2) {
+        g += `<line x1="${x(sh.lo)}" x2="${x(sh.hi)}" y1="${ym}" y2="${ym}" stroke="#1d2433" stroke-width="1.5"/><line x1="${x(sh.lo)}" x2="${x(sh.lo)}" y1="${ym - 4}" y2="${ym + 4}" stroke="#1d2433" stroke-width="1.5"/><line x1="${x(sh.hi)}" x2="${x(sh.hi)}" y1="${ym - 4}" y2="${ym + 4}" stroke="#1d2433" stroke-width="1.5"/>`;
+      }
+      g += `<path d="M ${x(sh.yhat) - 5} ${ym - 6} L ${x(sh.yhat) + 5} ${ym - 6} L ${x(sh.yhat)} ${ym + 1} Z" fill="#1d2433"/>`;
+    });
+  });
+  return g + "</svg>";
+}
+
+function trial() {
+  if (qi >= queue.length) return exitQuestions();
+  const { s: sc, practice: isPractice, ic } = queue[qi];
+  if (!isPractice && practice.length && !S.mainIntroShown) { S.mainIntroShown = true; return mainIntro(); }
+  const aiIsA = rnd(2) === 0;
+  const label = { ai: aiIsA ? "A" : "B", alt: aiIsA ? "B" : "A" };
+  const order = aiIsA ? ["ai", "alt"] : ["alt", "ai"];
+  let tMax = 0;
+  for (const k of ["ai", "alt"]) sc.ships.forEach((sh, i) => { tMax = Math.max(tMax, sc.plans[k].starts[i] + sh.handling_h); });
+  if (S.condition === 2) sc.ships.forEach((sh) => { tMax = Math.max(tMax, sh.hi); });
+  tMax = Math.ceil(tMax / 6) * 6;
+  const nMain = queue.filter((q) => !q.practice).length, done = queue.slice(0, qi).filter((q) => !q.practice).length;
+  const shipRows = sc.ships.map((sh) => `<tr><td>${esc(sh.name)}</td><td>${Math.round(sh.length_m)} m</td><td>${sh.handling_h} h</td><td>in ${fmt(sh.yhat)} h</td>${S.condition === 2 ? `<td>${fmt(sh.lo)}–${fmt(sh.hi)} h</td>` : ""}</tr>`).join("");
+  const planCard = (k) => `<div class="card"><h2>Plan ${label[k]}</h2>${gantt(sc, k, tMax)}
+    <p class="stat">Planned waiting if every ship arrives as predicted: <b>${fmt(sc.plans[k].planned_wait)} h</b></p>
+    ${S.condition === 3 ? `<p class="stat">Expected total waiting: <b>${fmt(sc.c3[k].exp_total_wait)} h</b> (8 in 10 outcomes: ${fmt(sc.c3[k].total_wait_p10)}–${fmt(sc.c3[k].total_wait_p90)} h)</p>` : ""}</div>`;
+  const legend = `<div class="legend"><span>▼ predicted arrival</span>${S.condition === 2 ? "<span>├─┤ arrival range (8 in 10 ships arrive inside it)</span>" : ""}<span style="color:var(--wait)">- - - planned waiting</span><span>▇ ship at berth</span><span style="color:#8a909c">▇ berth busy with an earlier ship</span>${S.condition === 3 ? "<span>Ship 1 · 20% = 20% chance this ship waits more than 1 hour</span>" : ""}</div>`;
+  const conf = ic
+    ? `<p><b>How confident are you in your choice?</b> <span class="muted">(Attention check: for this question, please select 2.)</span></p>`
+    : `<p><b>How confident are you in your choice?</b> <span class="muted">1 = not at all, 7 = completely</span></p>`;
+  screen(`${isPractice ? `<p class="muted">Practice ${qi + 1} of ${practice.length}</p>` : `<div class="progress"><div style="width:${(100 * done) / nMain}%"></div></div><p class="muted">Scenario ${done + 1} of ${nMain}</p>`}
+    <div class="card"><h2>Ships on their way</h2><table><thead><tr><th>Ship</th><th>Length</th><th>Time at berth</th><th>Predicted arrival</th>${S.condition === 2 ? "<th>Arrival range (8 in 10)</th>" : ""}</tr></thead><tbody>${shipRows}</tbody></table>
+    <p class="muted">Berths free in: ${sc.berth_free.map((f, k) => `Berth ${k + 1}: ${f === 0 ? "now" : `${f} h`}`).join(" · ")}</p></div>
+    <p class="rec">The AI planner recommends <b>Plan ${label.ai}</b>.</p>
+    <div class="row">${order.map(planCard).join("")}</div>${legend}
+    <div class="card"><p><b>Which plan do you commit to?</b></p>
+      <div class="choice">${["A", "B"].map((l) => `<label><input type="radio" name="choice" value="${l}"> <span>Commit to Plan ${l}</span></label>`).join("")}</div>
+      ${conf}<div class="scale">${[1, 2, 3, 4, 5, 6, 7].map((v) => `<label><input type="radio" name="conf" value="${v}">${v}</label>`).join("")}</div>
+      <p><button id="go" disabled>Next</button></p></div>`);
+  const t0 = performance.now();
+  let tChoice = null;
+  const go = document.getElementById("go");
+  const check = () => { go.disabled = !(document.querySelector("input[name=choice]:checked") && document.querySelector("input[name=conf]:checked")); };
+  document.querySelectorAll("input[name=choice]").forEach((el) => (el.onchange = () => { tChoice = tChoice ?? performance.now(); check(); }));
+  document.querySelectorAll("input[name=conf]").forEach((el) => (el.onchange = check));
+  go.onclick = () => {
+    const choice = document.querySelector("input[name=choice]:checked").value;
+    const confidence = +document.querySelector("input[name=conf]:checked").value;
+    S.trials.push({
+      session: S.session, pid: S.pid, condition: S.condition, version: S.version,
+      trial_index: qi, scenario_id: sc.id, practice: isPractice, ai_label: label.ai, ai_position: aiIsA ? "left" : "right",
+      choice, followed_ai: choice === label.ai, confidence: ic ? "" : confidence, instructed_item: !!ic,
+      instructed_pass: ic ? confidence === 2 : "", rt_choice_ms: Math.round((tChoice ?? performance.now()) - t0),
+      rt_total_ms: Math.round(performance.now() - t0), timestamp: new Date().toISOString(),
+    });
+    qi += 1;
+    trial();
+  };
+}
+
+function mainIntro() {
+  screen(`<h1>Practice done</h1><div class="card"><p>The ${queue.filter((q) => !q.practice).length} real scenarios start now. Each scenario is a different situation; take the time you need.</p><button id="go">Start</button></div>`);
+  document.getElementById("go").onclick = trial;
+}
+
+function exitQuestions() {
+  screen(`<h1>Almost done</h1><div class="card">
+    <p><b>1. How much experience do you have with port, shipping or logistics planning?</b><br>
+      <select id="exp"><option value="">Choose…</option><option>none</option><option>studied it</option><option>worked in it under 2 years</option><option>worked in it 2 years or more</option></select></p>
+    <p><b>2. How comfortable are you with probabilities and statistics?</b> <span class="muted">1 = not at all, 5 = very</span></p>
+    <div class="scale">${[1, 2, 3, 4, 5].map((v) => `<label><input type="radio" name="stats" value="${v}">${v}</label>`).join("")}</div>
+    <p><b>3. Overall, how much did you trust the AI planner's recommendations?</b> <span class="muted">1 = not at all, 7 = completely</span></p>
+    <div class="scale">${[1, 2, 3, 4, 5, 6, 7].map((v) => `<label><input type="radio" name="trust" value="${v}">${v}</label>`).join("")}</div>
+    <p><b>4. In a sentence or two, how did you decide between the plans?</b> <span class="muted">(optional; please do not include personal details)</span></p>
+    <textarea id="how" rows="3"></textarea>
+    <p><button id="go" disabled>Finish</button></p></div>`);
+  const go = document.getElementById("go");
+  const check = () => { go.disabled = !(document.getElementById("exp").value && document.querySelector("input[name=stats]:checked") && document.querySelector("input[name=trust]:checked")); };
+  document.getElementById("exp").onchange = check;
+  document.querySelectorAll("input[name=stats],input[name=trust]").forEach((el) => (el.onchange = check));
+  go.onclick = () => {
+    S.exit = { experience: document.getElementById("exp").value, stats_comfort: +document.querySelector("input[name=stats]:checked").value,
+      trust_overall: +document.querySelector("input[name=trust]:checked").value, how_decided: document.getElementById("how").value.trim() };
+    finish();
+  };
+}
+
+function toCSV() {
+  const extra = { comprehension_attempts: S.comprehension_attempts, condition_source: S.condition_source, started: S.started,
+    experience: S.exit.experience, stats_comfort: S.exit.stats_comfort, trust_overall: S.exit.trust_overall, how_decided: S.exit.how_decided };
+  const rows = S.trials.map((t) => ({ ...t, ...extra }));
+  const cols = Object.keys(rows[0]);
+  const cell = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+}
+
+function finish() {
+  const csv = toCSV();
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const name = `berthtrust_${S.session}.csv`;
+  const sink = params.get("sink");
+  if (sink) { try { fetch(sink, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: csv }); } catch (e) { /* the download below is the record */ } }
+  screen(`<h1>Thank you</h1><div class="card">
+    <p>Please download your answers and send the file to the researcher as instructed.</p>
+    <p><a href="${url}" download="${name}"><button>Download my answers</button></a></p>
+    ${params.get("cc") ? `<p>Your completion code: <b>${esc(params.get("cc"))}</b></p>` : ""}
+    <p class="muted">Session ${S.session}</p></div>`);
+}
+
+welcome();
+</script>
+</body>
+</html>

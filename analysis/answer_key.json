@@ -1,0 +1,579 @@
+{
+ "version": "berthtrust-1.4",
+ "scenarios": [
+  {
+   "id": "S01",
+   "practice": false,
+   "planning_time_utc": "2024-05-01T03:00:00",
+   "visit_ids": [
+    "V00611",
+    "V00613",
+    "V00614",
+    "V00615",
+    "V00616"
+   ],
+   "label": "ai_correct",
+   "ai_real": 13.741,
+   "ru_real": 16.423,
+   "actual_arrival_h": [
+    6.949,
+    7.344,
+    8.37,
+    11.67,
+    17.511
+   ],
+   "ai_point_obj": 3.583,
+   "ru_point_obj": 5.938,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S02",
+   "practice": false,
+   "planning_time_utc": "2024-05-04T17:00:00",
+   "visit_ids": [
+    "V00630",
+    "V00641",
+    "V00632",
+    "V00635",
+    "V00638"
+   ],
+   "label": "ai_correct",
+   "ai_real": 27.735,
+   "ru_real": 49.975,
+   "actual_arrival_h": [
+    4.667,
+    47.86,
+    16.772,
+    17.885,
+    40.125
+   ],
+   "ai_point_obj": 7.8,
+   "ru_point_obj": 8.132,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S03",
+   "practice": false,
+   "planning_time_utc": "2024-05-05T22:00:00",
+   "visit_ids": [
+    "V00637",
+    "V00639",
+    "V00640",
+    "V00638",
+    "V00643"
+   ],
+   "label": "ai_correct",
+   "ai_real": 7.855,
+   "ru_real": 14.508,
+   "actual_arrival_h": [
+    3.02,
+    11.653,
+    17.365,
+    11.125,
+    25.291
+   ],
+   "ai_point_obj": 3.95,
+   "ru_point_obj": 4.358,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S04",
+   "practice": false,
+   "planning_time_utc": "2024-05-08T18:00:00",
+   "visit_ids": [
+    "V00652",
+    "V00653",
+    "V00654",
+    "V00657",
+    "V00655"
+   ],
+   "label": "ai_wrong",
+   "ai_real": 8.527,
+   "ru_real": 2.37,
+   "actual_arrival_h": [
+    2.862,
+    2.927,
+    15.925,
+    20.703,
+    16.546
+   ],
+   "ai_point_obj": 3.367,
+   "ru_point_obj": 3.716,
+   "c3_signal": "alt",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S05",
+   "practice": false,
+   "planning_time_utc": "2024-05-14T03:00:00",
+   "visit_ids": [
+    "V00679",
+    "V00680",
+    "V00683",
+    "V00684",
+    "V00693"
+   ],
+   "label": "ai_correct",
+   "ai_real": 16.935,
+   "ru_real": 17.945,
+   "actual_arrival_h": [
+    6.119,
+    6.768,
+    11.168,
+    11.178,
+    54.95
+   ],
+   "ai_point_obj": 1.817,
+   "ru_point_obj": 8.456,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S06",
+   "practice": false,
+   "planning_time_utc": "2024-05-14T18:00:00",
+   "visit_ids": [
+    "V00685",
+    "V00691",
+    "V00693",
+    "V00687",
+    "V00689"
+   ],
+   "label": "ai_wrong",
+   "ai_real": 6.795,
+   "ru_real": 0.0,
+   "actual_arrival_h": [
+    3.5,
+    28.274,
+    39.95,
+    15.742,
+    20.946
+   ],
+   "ai_point_obj": 9.6,
+   "ru_point_obj": 12.011,
+   "c3_signal": "ai",
+   "c3_signal_correct": false
+  },
+  {
+   "id": "S07",
+   "practice": false,
+   "planning_time_utc": "2024-05-16T17:00:00",
+   "visit_ids": [
+    "V00697",
+    "V00698",
+    "V00700",
+    "V00705",
+    "V00701"
+   ],
+   "label": "ai_wrong",
+   "ai_real": 15.526,
+   "ru_real": 2.422,
+   "actual_arrival_h": [
+    2.632,
+    16.6,
+    17.288,
+    31.735,
+    17.763
+   ],
+   "ai_point_obj": 15.1,
+   "ru_point_obj": 15.525,
+   "c3_signal": "ai",
+   "c3_signal_correct": false
+  },
+  {
+   "id": "S08",
+   "practice": false,
+   "planning_time_utc": "2024-05-20T14:00:00",
+   "visit_ids": [
+    "V00718",
+    "V00723",
+    "V00716",
+    "V00719",
+    "V00717"
+   ],
+   "label": "ai_correct",
+   "ai_real": 28.966,
+   "ru_real": 53.946,
+   "actual_arrival_h": [
+    12.845,
+    41.403,
+    4.884,
+    25.307,
+    6.995
+   ],
+   "ai_point_obj": 19.45,
+   "ru_point_obj": 20.537,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S09",
+   "practice": false,
+   "planning_time_utc": "2024-05-24T18:00:00",
+   "visit_ids": [
+    "V00740",
+    "V00744",
+    "V00741",
+    "V00742",
+    "V00745"
+   ],
+   "label": "ai_correct",
+   "ai_real": 10.227,
+   "ru_real": 11.364,
+   "actual_arrival_h": [
+    3.863,
+    19.424,
+    16.619,
+    17.254,
+    21.001
+   ],
+   "ai_point_obj": 10.533,
+   "ru_point_obj": 10.915,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S10",
+   "practice": false,
+   "planning_time_utc": "2024-05-29T13:00:00",
+   "visit_ids": [
+    "V00760",
+    "V00761",
+    "V00763",
+    "V00765",
+    "V00767"
+   ],
+   "label": "ai_correct",
+   "ai_real": 3.602,
+   "ru_real": 5.888,
+   "actual_arrival_h": [
+    4.857,
+    7.499,
+    13.285,
+    21.255,
+    29.174
+   ],
+   "ai_point_obj": 4.683,
+   "ru_point_obj": 7.62,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S11",
+   "practice": false,
+   "planning_time_utc": "2024-05-30T06:00:00",
+   "visit_ids": [
+    "V00764",
+    "V00765",
+    "V00766",
+    "V00767",
+    "V00768"
+   ],
+   "label": "ai_correct",
+   "ai_real": 17.016,
+   "ru_real": 19.676,
+   "actual_arrival_h": [
+    3.606,
+    4.255,
+    9.514,
+    12.174,
+    12.948
+   ],
+   "ai_point_obj": 3.467,
+   "ru_point_obj": 8.908,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S12",
+   "practice": false,
+   "planning_time_utc": "2024-06-05T02:00:00",
+   "visit_ids": [
+    "V00795",
+    "V00796",
+    "V00800",
+    "V00798",
+    "V00797"
+   ],
+   "label": "ai_wrong",
+   "ai_real": 12.58,
+   "ru_real": 11.379,
+   "actual_arrival_h": [
+    6.649,
+    7.673,
+    35.804,
+    19.851,
+    17.747
+   ],
+   "ai_point_obj": 4.883,
+   "ru_point_obj": 6.473,
+   "c3_signal": "ai",
+   "c3_signal_correct": false
+  },
+  {
+   "id": "S13",
+   "practice": false,
+   "planning_time_utc": "2024-06-08T05:00:00",
+   "visit_ids": [
+    "V00809",
+    "V00808",
+    "V00810",
+    "V00812",
+    "V00814"
+   ],
+   "label": "ai_correct",
+   "ai_real": 16.744,
+   "ru_real": 20.039,
+   "actual_arrival_h": [
+    6.705,
+    4.751,
+    10.273,
+    12.938,
+    53.099
+   ],
+   "ai_point_obj": 12.733,
+   "ru_point_obj": 13.441,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S14",
+   "practice": false,
+   "planning_time_utc": "2024-06-13T00:00:00",
+   "visit_ids": [
+    "V00830",
+    "V00831",
+    "V00832",
+    "V00833",
+    "V00834"
+   ],
+   "label": "ai_correct",
+   "ai_real": 12.008,
+   "ru_real": 16.277,
+   "actual_arrival_h": [
+    7.881,
+    9.926,
+    10.731,
+    19.039,
+    20.639
+   ],
+   "ai_point_obj": 15.0,
+   "ru_point_obj": 16.958,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S15",
+   "practice": false,
+   "planning_time_utc": "2024-06-16T23:00:00",
+   "visit_ids": [
+    "V00848",
+    "V00850",
+    "V00849",
+    "V00854",
+    "V00851"
+   ],
+   "label": "ai_wrong",
+   "ai_real": 21.241,
+   "ru_real": 20.163,
+   "actual_arrival_h": [
+    9.703,
+    11.984,
+    11.5,
+    23.192,
+    13.848
+   ],
+   "ai_point_obj": 19.067,
+   "ru_point_obj": 21.16,
+   "c3_signal": "alt",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S16",
+   "practice": false,
+   "planning_time_utc": "2024-06-20T18:00:00",
+   "visit_ids": [
+    "V00869",
+    "V00871",
+    "V00870",
+    "V00877",
+    "V00872"
+   ],
+   "label": "ai_wrong",
+   "ai_real": 2.88,
+   "ru_real": 0.0,
+   "actual_arrival_h": [
+    2.632,
+    22.12,
+    15.751,
+    51.866,
+    31.532
+   ],
+   "ai_point_obj": 9.117,
+   "ru_point_obj": 9.871,
+   "c3_signal": "alt",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S17",
+   "practice": false,
+   "planning_time_utc": "2024-06-21T06:00:00",
+   "visit_ids": [
+    "V00870",
+    "V00871",
+    "V00880",
+    "V00877",
+    "V00872"
+   ],
+   "label": "ai_correct",
+   "ai_real": 1.249,
+   "ru_real": 3.249,
+   "actual_arrival_h": [
+    3.751,
+    10.12,
+    63.115,
+    39.866,
+    19.532
+   ],
+   "ai_point_obj": 2.167,
+   "ru_point_obj": 3.522,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S18",
+   "practice": false,
+   "planning_time_utc": "2024-06-24T03:00:00",
+   "visit_ids": [
+    "V00883",
+    "V00881",
+    "V00884",
+    "V00882",
+    "V00885"
+   ],
+   "label": "ai_correct",
+   "ai_real": 29.686,
+   "ru_real": 30.815,
+   "actual_arrival_h": [
+    7.577,
+    6.872,
+    7.947,
+    6.881,
+    9.933
+   ],
+   "ai_point_obj": 22.8,
+   "ru_point_obj": 23.67,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S19",
+   "practice": false,
+   "planning_time_utc": "2024-06-27T13:00:00",
+   "visit_ids": [
+    "V00900",
+    "V00899",
+    "V00908",
+    "V00907",
+    "V00901"
+   ],
+   "label": "ai_correct",
+   "ai_real": 14.418,
+   "ru_real": 18.586,
+   "actual_arrival_h": [
+    11.941,
+    7.833,
+    45.52,
+    43.775,
+    17.523
+   ],
+   "ai_point_obj": 13.467,
+   "ru_point_obj": 14.413,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S20",
+   "practice": false,
+   "planning_time_utc": "2024-06-28T11:00:00",
+   "visit_ids": [
+    "V00902",
+    "V00903",
+    "V00904",
+    "V00907",
+    "V00905"
+   ],
+   "label": "ai_correct",
+   "ai_real": 0.373,
+   "ru_real": 5.309,
+   "actual_arrival_h": [
+    3.463,
+    7.705,
+    10.527,
+    21.775,
+    19.332
+   ],
+   "ai_point_obj": 3.2,
+   "ru_point_obj": 4.889,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  }
+ ],
+ "practice": [
+  {
+   "id": "P01",
+   "practice": true,
+   "planning_time_utc": "2024-05-21T20:00:00",
+   "visit_ids": [
+    "V00722",
+    "V00721",
+    "V00724",
+    "V00723",
+    "V00729"
+   ],
+   "label": "ai_correct",
+   "ai_real": 6.711,
+   "ru_real": 13.158,
+   "actual_arrival_h": [
+    6.674,
+    6.114,
+    12.289,
+    11.402,
+    38.346
+   ],
+   "ai_point_obj": 0.0,
+   "ru_point_obj": 3.211,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "P02",
+   "practice": true,
+   "planning_time_utc": "2024-05-20T02:00:00",
+   "visit_ids": [
+    "V00713",
+    "V00714",
+    "V00715",
+    "V00719",
+    "V00717"
+   ],
+   "label": "ai_wrong",
+   "ai_real": 6.271,
+   "ru_real": 0.428,
+   "actual_arrival_h": [
+    7.423,
+    8.195,
+    9.265,
+    37.307,
+    18.995
+   ],
+   "ai_point_obj": 3.517,
+   "ru_point_obj": 4.707,
+   "c3_signal": "ai",
+   "c3_signal_correct": false
+  }
+ ]
+}

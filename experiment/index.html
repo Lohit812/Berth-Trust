@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berth Planning Study</title>
+<style>
+  :root {
+    --ink: #1d2433; --muted: #5b6475; --line: #d9dde5; --bg: #f6f7f9; --card: #ffffff;
+    --ship: #5b7fa6; --ship-ink: #ffffff; --busy: #c9ced8; --wait: #b4541e; --accent: #2f5d8a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1060px; margin: 0 auto; padding: 24px 18px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 12px; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  p, li { color: var(--ink); }
+  .muted { color: var(--muted); font-size: .92rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin: 14px 0; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .row > .card { flex: 1 1 460px; margin: 0; }
+  button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .rec { font-size: 1.05rem; padding: 10px 14px; border-left: 4px solid var(--ink); background: #eef0f4; border-radius: 4px; }
+  .scale { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .scale label { border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; background: #fff; }
+  .scale input { margin-right: 4px; }
+  .choice { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .choice label { flex: 1 1 200px; border: 2px solid var(--line); border-radius: 8px; padding: 12px; cursor: pointer; background: #fff; font-weight: 600; }
+  .choice input:checked + span { text-decoration: underline; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress > div { height: 100%; background: var(--accent); }
+  .stat { font-size: .95rem; margin: 4px 0; }
+  svg text { font-family: inherit; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: 6px; }
+  .err { color: #a32020; font-weight: 600; }
+  textarea { width: 100%; font: inherit; padding: 8px; border-radius: 6px; border: 1px solid var(--line); }
+  select { font: inherit; padding: 6px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script id="scenario-data" type="application/json">{"version":"berthtrust-1.4","scenarios":[{"id":"S01","practice":false,"ships":[{"name":"Ship 1","length_m":272,"handling_h":16.0,"yhat":7.66,"lo":0.0,"hi":28.45},{"name":"Ship 2","length_m":189,"handling_h":12.0,"yhat":7.82,"lo":0.0,"hi":24.74},{"name":"Ship 3","length_m":296,"handling_h":16.0,"yhat":10.64,"lo":0.83,"hi":30.53},{"name":"Ship 4","length_m":299,"handling_h":16.0,"yhat":16.71,"lo":4.77,"hi":40.94},{"name":"Ship 5","length_m":222,"handling_h":12.0,"yhat":23.19,"lo":11.06,"hi":47.8}],"berth_free":[2.0,9.0,6.0],"plans":{"ai":{"berths":[[0,4],[2],[1,3]],"starts":[7.659,7.818,10.637,19.818,23.659],"planned_wait":3.574},"alt":{"berths":[[0,4],[1,3],[2]],"starts":[7.659,9.0,10.637,21.0,23.659],"planned_wait":5.938}},"c3":{"ai":{"p_wait_gt":[0.189,0.3405,0.399,0.6615,0.5015],"exp_total_wait":19.57171166062631,"total_wait_p10":3.5909497406390933,"total_wait_p90":39.630990349744536},"alt":{"p_wait_gt":[0.189,0.6065,0.226,0.7075,0.5015],"exp_total_wait":21.243441262364453,"total_wait_p10":5.591874587314207,"total_wait_p90":41.01948095765524}}},{"id":"S02","practice":false,"ships":[{"name":"Ship 1","length_m":175,"handling_h":12.0,"yhat":5.04,"lo":0.0,"hi":19.58},{"name":"Ship 2","length_m":368,"handling_h":20.0,"yhat":11.01,"lo":1.4,"hi":30.5},{"name":"Ship 3","length_m":366,"handling_h":20.0,"yhat":21.19,"lo":12.66,"hi":38.52},{"name":"Ship 4","length_m":335,"handling_h":20.0,"yhat":22.88,"lo":11.52,"hi":45.91},{"name":"Ship 5","length_m":347,"handling_h":20.0,"yhat":23.22,"lo":12.67,"hi":44.62}],"berth_free":[4.0,4.0,2.0],"plans":{"ai":{"berths":[[2],[1,4],[0,3]],"starts":[5.042,11.01,21.195,22.878,31.01],"planned_wait":7.786},"alt":{"berths":[[0,2],[1,3],[4]],"starts":[5.042,11.01,21.195,31.01,23.223],"planned_wait":8.132}},"c3":{"ai":{"p_wait_gt":[0.2115,0.1395,0.0035,0.303,0.719],"exp_total_wait":15.369261905502213,"total_wait_p10":0.7383693542487113,"total_wait_p90":34.299023319733415},"alt":{"p_wait_gt":[0.387,0.1395,0.3545,0.729,0.005],"exp_total_wait":16.937035827122717,"total_wait_p10":1.9741089812689403,"total_wait_p90":36.44266279912348}}},{"id":"S03","practice":false,"ships":[{"name":"Ship 1","length_m":236,"handling_h":12.0,"yhat":5.72,"lo":1.1,"hi":15.1},{"name":"Ship 2","length_m":170,"handling_h":12.0,"yhat":14.18,"lo":6.65,"hi":29.46},{"name":"Ship 3","length_m":180,"handling_h":12.0,"yhat":14.63,"lo":3.96,"hi":36.29},{"name":"Ship 4","length_m":347,"handling_h":20.0,"yhat":21.82,"lo":12.98,"hi":39.75},{"name":"Ship 5","length_m":368,"handling_h":20.0,"yhat":22.24,"lo":9.55,"hi":47.97}],"berth_free":[5.0,1.0,8.0],"plans":{"ai":{"berths":[[0,3],[2],[1,4]],"starts":[5.722,14.179,14.632,21.821,26.179],"planned_wait":3.941},"alt":{"berths":[[0,4],[1,3],[2]],"starts":[5.722,14.179,14.632,26.179,22.239],"planned_wait":4.358}},"c3":{"ai":{"p_wait_gt":[0.304,0.1155,0.0,0.3155,0.6155],"exp_total_wait":12.266561933708271,"total_wait_p10":0.4592342197311363,"total_wait_p90":27.572823895482024},"alt":{"p_wait_gt":[0.304,0.0,0.181,0.6255,0.346],"exp_total_wait":12.850950543292662,"total_wait_p10":0.6004083990285316,"total_wait_p90":28.16924109822896}}},{"id":"S04","practice":false,"ships":[{"name":"Ship 1","length_m":207,"handling_h":12.0,"yhat":3.27,"lo":0.0,"hi":12.85},{"name":"Ship 2","length_m":349,"handling_h":20.0,"yhat":4.27,"lo":0.88,"hi":11.16},{"name":"Ship 3","length_m":304,"handling_h":16.0,"yhat":19.65,"lo":9.43,"hi":40.38},{"name":"Ship 4","length_m":337,"handling_h":20.0,"yhat":20.56,"lo":10.59,"hi":40.78},{"name":"Ship 5","length_m":195,"handling_h":12.0,"yhat":20.9,"lo":9.88,"hi":43.25}],"berth_free":[0.0,3.0,4.0],"plans":{"ai":{"berths":[[0,2],[3],[1,4]],"starts":[3.275,4.272,19.646,20.556,24.272],"planned_wait":3.372},"alt":{"berths":[[0,2],[1,3],[4]],"starts":[3.275,4.272,19.646,24.272,20.9],"planned_wait":3.716}},"c3":{"ai":{"p_wait_gt":[0.0,0.32,0.323,0.01,0.6615],"exp_total_wait":10.305067158623016,"total_wait_p10":0.32426388432796216,"total_wait_p90":22.252001453822086},"alt":{"p_wait_gt":[0.0,0.188,0.323,0.6775,0.0225],"exp_total_wait":9.619507669501484,"total_wait_p10":0.0,"total_wait_p90":20.772813894317444}}},{"id":"S05","practice":false,"ships":[{"name":"Ship 1","length_m":299,"handling_h":16.0,"yhat":8.44,"lo":0.0,"hi":30.61},{"name":"Ship 2","length_m":304,"handling_h":16.0,"yhat":9.16,"lo":0.0,"hi":29.8},{"name":"Ship 3","length_m":366,"handling_h":20.0,"yhat":17.18,"lo":5.32,"hi":41.25},{"name":"Ship 4","length_m":366,"handling_h":20.0,"yhat":23.82,"lo":10.79,"hi":50.24},{"name":"Ship 5","length_m":292,"handling_h":16.0,"yhat":23.96,"lo":12.11,"hi":48.0}],"berth_free":[9.0,8.0,6.0],"plans":{"ai":{"berths":[[1,4],[0,3],[2]],"starts":[8.439,9.162,17.183,24.439,25.162],"planned_wait":1.821},"alt":{"berths":[[1,2],[0,4],[3]],"starts":[8.439,9.162,25.162,23.818,24.439],"planned_wait":8.456}},"c3":{"ai":{"p_wait_gt":[0.51,0.522,0.0995,0.6285,0.6465],"exp_total_wait":23.139039112198123,"total_wait_p10":6.848976003247627,"total_wait_p90":43.67861054211441},"alt":{"p_wait_gt":[0.51,0.522,0.786,0.0325,0.614],"exp_total_wait":27.670283026265913,"total_wait_p10":9.697322135662757,"total_wait_p90":48.16775308886085}}},{"id":"S06","practice":false,"ships":[{"name":"Ship 1","length_m":185,"handling_h":12.0,"yhat":4.65,"lo":0.0,"hi":14.69},{"name":"Ship 2","length_m":296,"handling_h":16.0,"yhat":17.89,"lo":7.89,"hi":38.17},{"name":"Ship 3","length_m":292,"handling_h":16.0,"yhat":18.84,"lo":7.9,"hi":41.05},{"name":"Ship 4","length_m":183,"handling_h":12.0,"yhat":18.85,"lo":8.65,"hi":39.55},{"name":"Ship 5","length_m":364,"handling_h":20.0,"yhat":21.24,"lo":11.27,"hi":41.48}],"berth_free":[9.0,10.0,3.0],"plans":{"ai":{"berths":[[3,4],[1],[0,2]],"starts":[4.652,17.886,18.843,18.854,30.854],"planned_wait":9.611},"alt":{"berths":[[1],[3,2],[0,4]],"starts":[4.652,17.886,30.854,18.854,21.243],"planned_wait":12.011}},"c3":{"ai":{"p_wait_gt":[0.2225,0.1265,0.429,0.0875,0.7475],"exp_total_wait":18.354012060062097,"total_wait_p10":2.1853863903995077,"total_wait_p90":37.99343165829765},"alt":{"p_wait_gt":[0.2225,0.1055,0.803,0.1065,0.2995],"exp_total_wait":19.524432466139558,"total_wait_p10":2.306670778230737,"total_wait_p90":38.909341419324214}}},{"id":"S07","practice":false,"ships":[{"name":"Ship 1","length_m":280,"handling_h":16.0,"yhat":4.61,"lo":1.24,"hi":11.46},{"name":"Ship 2","length_m":366,"handling_h":20.0,"yhat":19.66,"lo":11.48,"hi":36.25},{"name":"Ship 3","length_m":266,"handling_h":16.0,"yhat":22.12,"lo":11.07,"hi":44.52},{"name":"Ship 4","length_m":323,"handling_h":16.0,"yhat":22.59,"lo":11.19,"hi":45.72},{"name":"Ship 5","length_m":299,"handling_h":16.0,"yhat":23.01,"lo":10.92,"hi":47.54}],"berth_free":[11.0,10.0,2.0],"plans":{"ai":{"berths":[[2,4],[1],[0,3]],"starts":[4.614,19.656,22.116,22.592,38.116],"planned_wait":15.105},"alt":{"berths":[[1],[2,3],[0,4]],"starts":[4.614,19.656,22.116,38.116,23.011],"planned_wait":15.525}},"c3":{"ai":{"p_wait_gt":[0.0875,0.0585,0.0835,0.406,0.7875],"exp_total_wait":21.382715656546317,"total_wait_p10":1.54698506016213,"total_wait_p90":44.16471031348719},"alt":{"p_wait_gt":[0.0875,0.078,0.0665,0.818,0.389],"exp_total_wait":21.62643334811997,"total_wait_p10":2.028757024016947,"total_wait_p90":43.751730680107194}}},{"id":"S08","practice":false,"ships":[{"name":"Ship 1","length_m":300,"handling_h":16.0,"yhat":16.09,"lo":5.78,"hi":37.01},{"name":"Ship 2","length_m":285,"handling_h":16.0,"yhat":18.13,"lo":7.32,"hi":40.07},{"name":"Ship 3","length_m":207,"handling_h":12.0,"yhat":21.07,"lo":8.6,"hi":46.37},{"name":"Ship 4","length_m":334,"handling_h":20.0,"yhat":22.01,"lo":8.7,"hi":49.02},{"name":"Ship 5","length_m":300,"handling_h":16.0,"yhat":23.68,"lo":12.88,"hi":45.58}],"berth_free":[12.0,9.0,3.0],"plans":{"ai":{"berths":[[2,3],[1],[0,4]],"starts":[16.089,18.133,21.073,33.073,32.089],"planned_wait":19.476},"alt":{"berths":[[0,3],[1,4],[2]],"starts":[16.089,18.133,21.073,32.089,34.133],"planned_wait":20.537}},"c3":{"ai":{"p_wait_gt":[0.0385,0.1185,0.1535,0.755,0.6995],"exp_total_wait":28.158758042190797,"total_wait_p10":5.407114644759659,"total_wait_p90":55.83620844260556},"alt":{"p_wait_gt":[0.241,0.1185,0.0285,0.759,0.757],"exp_total_wait":30.023781324166322,"total_wait_p10":8.62628110231869,"total_wait_p90":55.51688702106448}}},{"id":"S09","practice":false,"ships":[{"name":"Ship 1","length_m":274,"handling_h":16.0,"yhat":3.55,"lo":0.0,"hi":11.09},{"name":"Ship 2","length_m":366,"handling_h":20.0,"yhat":15.44,"lo":3.87,"hi":38.91},{"name":"Ship 3","length_m":225,"handling_h":12.0,"yhat":18.69,"lo":8.39,"hi":39.58},{"name":"Ship 4","length_m":334,"handling_h":20.0,"yhat":19.77,"lo":9.56,"hi":40.49},{"name":"Ship 5","length_m":294,"handling_h":16.0,"yhat":20.15,"lo":8.8,"hi":43.17}],"berth_free":[6.0,5.0,2.0],"plans":{"ai":{"berths":[[1],[2,4],[0,3]],"starts":[3.545,15.439,18.687,19.772,30.687],"planned_wait":10.541},"alt":{"berths":[[1],[2,3],[0,4]],"starts":[3.545,15.439,18.687,30.687,20.146],"planned_wait":10.915}},"c3":{"ai":{"p_wait_gt":[0.18,0.1245,0.036,0.503,0.72],"exp_total_wait":18.318721784377978,"total_wait_p10":1.7347457694888493,"total_wait_p90":38.814914298970116},"alt":{"p_wait_gt":[0.18,0.1245,0.036,0.7555,0.4815],"exp_total_wait":18.488795847926408,"total_wait_p10":1.8204308987061923,"total_wait_p90":38.82917793844194}}},{"id":"S10","practice":false,"ships":[{"name":"Ship 1","length_m":366,"handling_h":20.0,"yhat":4.53,"lo":0.09,"hi":13.53},{"name":"Ship 2","length_m":366,"handling_h":20.0,"yhat":11.72,"lo":1.52,"hi":32.42},{"name":"Ship 3","length_m":200,"handling_h":12.0,"yhat":12.37,"lo":2.13,"hi":33.14},{"name":"Ship 4","length_m":303,"handling_h":16.0,"yhat":21.32,"lo":10.35,"hi":43.57},{"name":"Ship 5","length_m":366,"handling_h":20.0,"yhat":22.9,"lo":13.1,"hi":42.77}],"berth_free":[5.0,6.0,1.0],"plans":{"ai":{"berths":[[1],[2,4],[0,3]],"starts":[4.529,11.722,12.365,24.529,24.365],"planned_wait":4.677},"alt":{"berths":[[1],[0,3],[2,4]],"starts":[6.0,11.722,12.365,26.0,24.365],"planned_wait":7.62}},"c3":{"ai":{"p_wait_gt":[0.0,0.167,0.1785,0.636,0.5185],"exp_total_wait":15.147150534601227,"total_wait_p10":1.2232463372416764,"total_wait_p90":32.4066705444526},"alt":{"p_wait_gt":[0.6385,0.167,0.0,0.696,0.5035],"exp_total_wait":17.84309599792822,"total_wait_p10":3.5918006454773836,"total_wait_p90":35.96293317563285}}},{"id":"S11","practice":false,"ships":[{"name":"Ship 1","length_m":262,"handling_h":16.0,"yhat":4.83,"lo":0.29,"hi":14.04},{"name":"Ship 2","length_m":303,"handling_h":16.0,"yhat":4.97,"lo":0.56,"hi":13.94},{"name":"Ship 3","length_m":300,"handling_h":16.0,"yhat":13.22,"lo":1.59,"hi":36.81},{"name":"Ship 4","length_m":366,"handling_h":20.0,"yhat":18.69,"lo":7.67,"hi":41.03},{"name":"Ship 5","length_m":294,"handling_h":16.0,"yhat":19.72,"lo":8.41,"hi":42.68}],"berth_free":[5.0,5.0,4.0],"plans":{"ai":{"berths":[[2],[1,4],[0,3]],"starts":[4.827,5.0,13.221,20.827,21.0],"planned_wait":3.442},"alt":{"berths":[[1,2],[3],[0,4]],"starts":[4.827,5.0,21.0,18.687,20.827],"planned_wait":8.908}},"c3":{"ai":{"p_wait_gt":[0.283,0.432,0.1585,0.644,0.6235],"exp_total_wait":15.07012399762133,"total_wait_p10":3.88985185692419,"total_wait_p90":28.534804279975845},"alt":{"p_wait_gt":[0.283,0.432,0.7605,0.0465,0.59],"exp_total_wait":18.834422986547303,"total_wait_p10":4.619535921311146,"total_wait_p90":32.550462049449514}}},{"id":"S12","practice":false,"ships":[{"name":"Ship 1","length_m":183,"handling_h":12.0,"yhat":8.45,"lo":0.0,"hi":28.94},{"name":"Ship 2","length_m":304,"handling_h":16.0,"yhat":11.79,"lo":0.31,"hi":35.08},{"name":"Ship 3","length_m":296,"handling_h":16.0,"yhat":13.48,"lo":2.56,"hi":35.63},{"name":"Ship 4","length_m":334,"handling_h":20.0,"yhat":21.32,"lo":10.17,"hi":43.93},{"name":"Ship 5","length_m":364,"handling_h":20.0,"yhat":22.9,"lo":10.26,"hi":48.53}],"berth_free":[4.0,11.0,12.0],"plans":{"ai":{"berths":[[0,3],[1,4],[2]],"starts":[8.449,11.79,13.476,21.316,27.79],"planned_wait":4.894},"alt":{"berths":[[0,4],[1,3],[2]],"starts":[8.449,11.79,13.476,27.79,22.896],"planned_wait":6.473}},"c3":{"ai":{"p_wait_gt":[0.221,0.489,0.4385,0.462,0.7075],"exp_total_wait":24.450270422878074,"total_wait_p10":6.449910679962663,"total_wait_p90":46.1755925645287},"alt":{"p_wait_gt":[0.221,0.489,0.4385,0.7585,0.404],"exp_total_wait":25.012174302195774,"total_wait_p10":6.998006313996431,"total_wait_p90":46.17256165458412}}},{"id":"S13","practice":false,"ships":[{"name":"Ship 1","length_m":265,"handling_h":16.0,"yhat":5.6,"lo":0.0,"hi":22.6},{"name":"Ship 2","length_m":277,"handling_h":16.0,"yhat":6.02,"lo":0.0,"hi":23.11},{"name":"Ship 3","length_m":333,"handling_h":20.0,"yhat":15.12,"lo":2.86,"hi":39.98},{"name":"Ship 4","length_m":294,"handling_h":16.0,"yhat":16.54,"lo":6.17,"hi":37.55},{"name":"Ship 5","length_m":189,"handling_h":12.0,"yhat":22.32,"lo":10.37,"hi":46.56}],"berth_free":[2.0,10.0,12.0],"plans":{"ai":{"berths":[[0,3],[1,4],[2]],"starts":[5.597,10.0,15.119,21.597,26.0],"planned_wait":12.718},"alt":{"berths":[[0,4],[1,3],[2]],"starts":[5.597,10.0,15.119,26.0,22.321],"planned_wait":13.441}},"c3":{"ai":{"p_wait_gt":[0.216,0.682,0.345,0.7025,0.6775],"exp_total_wait":25.120318537433814,"total_wait_p10":9.429261803628773,"total_wait_p90":43.624144173771995},"alt":{"p_wait_gt":[0.216,0.682,0.345,0.8005,0.469],"exp_total_wait":25.89951230344169,"total_wait_p10":9.552239957433986,"total_wait_p90":43.354999688856324}}},{"id":"S14","practice":false,"ships":[{"name":"Ship 1","length_m":366,"handling_h":20.0,"yhat":9.55,"lo":0.57,"hi":27.76},{"name":"Ship 2","length_m":292,"handling_h":16.0,"yhat":15.93,"lo":4.2,"hi":39.74},{"name":"Ship 3","length_m":230,"handling_h":12.0,"yhat":17.96,"lo":7.53,"hi":39.13},{"name":"Ship 4","length_m":367,"handling_h":20.0,"yhat":21.37,"lo":13.21,"hi":37.92},{"name":"Ship 5","length_m":257,"handling_h":16.0,"yhat":23.16,"lo":9.93,"hi":49.99}],"berth_free":[11.0,3.0,1.0],"plans":{"ai":{"berths":[[1],[0,3],[2,4]],"starts":[9.548,15.934,17.963,29.548,29.963],"planned_wait":14.986},"alt":{"berths":[[1,3],[0,4],[2]],"starts":[9.548,15.934,17.963,31.934,29.548],"planned_wait":16.958}},"c3":{"ai":{"p_wait_gt":[0.1365,0.247,0.0,0.77,0.63],"exp_total_wait":23.90538423997833,"total_wait_p10":4.469754554608993,"total_wait_p90":47.788536677695994},"alt":{"p_wait_gt":[0.1365,0.247,0.0,0.818,0.6735],"exp_total_wait":26.99247783583089,"total_wait_p10":7.021463566041048,"total_wait_p90":50.27786038469913}}},{"id":"S15","practice":false,"ships":[{"name":"Ship 1","length_m":369,"handling_h":20.0,"yhat":11.05,"lo":1.56,"hi":30.3},{"name":"Ship 2","length_m":261,"handling_h":16.0,"yhat":15.08,"lo":4.48,"hi":36.57},{"name":"Ship 3","length_m":294,"handling_h":16.0,"yhat":17.17,"lo":5.6,"hi":40.66},{"name":"Ship 4","length_m":366,"handling_h":20.0,"yhat":20.06,"lo":9.14,"hi":42.2},{"name":"Ship 5","length_m":275,"handling_h":16.0,"yhat":23.0,"lo":10.57,"hi":48.22}],"berth_free":[2.0,0.0,10.0],"plans":{"ai":{"berths":[[2],[1,4],[0,3]],"starts":[11.048,15.078,17.173,31.048,31.078],"planned_wait":19.065},"alt":{"berths":[[0,3],[1],[2,4]],"starts":[11.048,15.078,17.173,31.048,33.173],"planned_wait":21.16}},"c3":{"ai":{"p_wait_gt":[0.439,0.0,0.04,0.818,0.662],"exp_total_wait":29.38136029012232,"total_wait_p10":8.643908651144116,"total_wait_p90":53.88665027093543},"alt":{"p_wait_gt":[0.0875,0.0,0.1835,0.776,0.7365],"exp_total_wait":28.84390811864248,"total_wait_p10":7.19064921759706,"total_wait_p90":54.845574115424796}}},{"id":"S16","practice":false,"ships":[{"name":"Ship 1","length_m":272,"handling_h":16.0,"yhat":3.35,"lo":0.0,"hi":12.63},{"name":"Ship 2","length_m":296,"handling_h":16.0,"yhat":19.73,"lo":9.57,"hi":40.33},{"name":"Ship 3","length_m":195,"handling_h":12.0,"yhat":20.38,"lo":9.74,"hi":41.97},{"name":"Ship 4","length_m":333,"handling_h":20.0,"yhat":22.51,"lo":9.96,"hi":47.96},{"name":"Ship 5","length_m":266,"handling_h":16.0,"yhat":23.26,"lo":10.83,"hi":48.49}],"berth_free":[1.0,3.0,5.0],"plans":{"ai":{"berths":[[0,2,4],[1],[3]],"starts":[3.352,19.728,20.381,22.51,32.381],"planned_wait":9.117},"alt":{"berths":[[0,1],[2,3],[4]],"starts":[3.352,19.728,20.381,32.381,23.264],"planned_wait":9.871}},"c3":{"ai":{"p_wait_gt":[0.0,0.015,0.4725,0.0315,0.7655],"exp_total_wait":19.667316462912,"total_wait_p10":1.365033664429541,"total_wait_p90":39.19085141886253},"alt":{"p_wait_gt":[0.0,0.5095,0.0155,0.7095,0.0275],"exp_total_wait":17.742976755039866,"total_wait_p10":0.9952291439931589,"total_wait_p90":38.11582905029033}}},{"id":"S17","practice":false,"ships":[{"name":"Ship 1","length_m":195,"handling_h":12.0,"yhat":3.48,"lo":0.0,"hi":10.85},{"name":"Ship 2","length_m":296,"handling_h":16.0,"yhat":6.35,"lo":1.28,"hi":16.65},{"name":"Ship 3","length_m":299,"handling_h":16.0,"yhat":17.96,"lo":5.77,"hi":42.68},{"name":"Ship 4","length_m":333,"handling_h":20.0,"yhat":23.14,"lo":10.39,"hi":49.01},{"name":"Ship 5","length_m":266,"handling_h":16.0,"yhat":23.42,"lo":10.5,"hi":49.64}],"berth_free":[5.0,7.0,10.0],"plans":{"ai":{"berths":[[0,4],[1,3],[2]],"starts":[5.0,7.0,17.96,23.144,23.425],"planned_wait":2.167},"alt":{"berths":[[1,3],[0,4],[2]],"starts":[7.0,6.355,17.96,23.144,23.425],"planned_wait":3.522}},"c3":{"ai":{"p_wait_gt":[0.653,0.544,0.174,0.571,0.273],"exp_total_wait":12.837306333396423,"total_wait_p10":3.0766202988128333,"total_wait_p90":25.10229275585587},"alt":{"p_wait_gt":[0.7505,0.268,0.174,0.507,0.323],"exp_total_wait":13.142774141357695,"total_wait_p10":3.5953543466987403,"total_wait_p90":25.447982920802303}}},{"id":"S18","practice":false,"ships":[{"name":"Ship 1","length_m":299,"handling_h":16.0,"yhat":7.23,"lo":0.0,"hi":24.26},{"name":"Ship 2","length_m":299,"handling_h":16.0,"yhat":7.6,"lo":0.0,"hi":26.39},{"name":"Ship 3","length_m":300,"handling_h":16.0,"yhat":8.47,"lo":0.05,"hi":25.55},{"name":"Ship 4","length_m":260,"handling_h":16.0,"yhat":9.96,"lo":1.51,"hi":27.1},{"name":"Ship 5","length_m":200,"handling_h":12.0,"yhat":14.06,"lo":2.56,"hi":37.4}],"berth_free":[8.0,1.0,2.0],"plans":{"ai":{"berths":[[2],[0,4],[1,3]],"starts":[7.231,7.599,8.466,23.599,23.231],"planned_wait":22.803},"alt":{"berths":[[2,4],[0,3],[1]],"starts":[7.231,7.599,8.466,23.231,24.466],"planned_wait":23.67}},"c3":{"ai":{"p_wait_gt":[0.0,0.175,0.477,0.86,0.739],"exp_total_wait":30.14649889214774,"total_wait_p10":10.477612976097738,"total_wait_p90":51.76113114134395},"alt":{"p_wait_gt":[0.0,0.175,0.477,0.8515,0.786],"exp_total_wait":31.534424702939265,"total_wait_p10":12.89501085459737,"total_wait_p90":53.02376712513972}}},{"id":"S19","practice":false,"ships":[{"name":"Ship 1","length_m":366,"handling_h":20.0,"yhat":7.51,"lo":0.0,"hi":23.95},{"name":"Ship 2","length_m":189,"handling_h":12.0,"yhat":16.17,"lo":4.6,"hi":39.62},{"name":"Ship 3","length_m":334,"handling_h":20.0,"yhat":19.62,"lo":8.48,"hi":42.23},{"name":"Ship 4","length_m":353,"handling_h":20.0,"yhat":20.59,"lo":7.03,"hi":48.08},{"name":"Ship 5","length_m":334,"handling_h":20.0,"yhat":21.64,"lo":11.07,"hi":43.09}],"berth_free":[12.0,2.0,5.0],"plans":{"ai":{"berths":[[2],[0,4],[1,3]],"starts":[7.511,16.166,19.622,28.166,27.511],"planned_wait":13.447},"alt":{"berths":[[1,2],[0,4],[3]],"starts":[7.511,16.166,28.166,20.588,27.511],"planned_wait":14.413}},"c3":{"ai":{"p_wait_gt":[0.1455,0.0945,0.162,0.669,0.687],"exp_total_wait":23.285388568973133,"total_wait_p10":3.758150911115383,"total_wait_p90":47.397933084784775},"alt":{"p_wait_gt":[0.1455,0.276,0.776,0.0625,0.687],"exp_total_wait":25.274752639720397,"total_wait_p10":6.542999235390735,"total_wait_p90":47.87783864866701}}},{"id":"S20","practice":false,"ships":[{"name":"Ship 1","length_m":199,"handling_h":12.0,"yhat":4.79,"lo":1.45,"hi":11.54},{"name":"Ship 2","length_m":190,"handling_h":12.0,"yhat":11.57,"lo":2.09,"hi":30.8},{"name":"Ship 3","length_m":294,"handling_h":16.0,"yhat":15.1,"lo":4.5,"hi":36.62},{"name":"Ship 4","length_m":353,"handling_h":20.0,"yhat":17.12,"lo":4.76,"hi":42.18},{"name":"Ship 5","length_m":369,"handling_h":20.0,"yhat":20.36,"lo":11.76,"hi":37.81}],"berth_free":[7.0,3.0,0.0],"plans":{"ai":{"berths":[[2],[0,3],[1,4]],"starts":[4.786,11.568,15.101,17.115,23.568],"planned_wait":3.204},"alt":{"berths":[[1,4],[0,2],[3]],"starts":[4.786,11.568,16.786,17.115,23.568],"planned_wait":4.889}},"c3":{"ai":{"p_wait_gt":[0.138,0.0,0.14,0.508,0.562],"exp_total_wait":12.881454931848264,"total_wait_p10":0.0,"total_wait_p90":29.75437479019284},"alt":{"p_wait_gt":[0.138,0.2185,0.6335,0.0,0.605],"exp_total_wait":14.500468580293363,"total_wait_p10":2.0031746258477345,"total_wait_p90":29.879196985539483}}},{"id":"P01","practice":true,"ships":[{"name":"Ship 1","length_m":189,"handling_h":12.0,"yhat":9.37,"lo":0.0,"hi":29.45},{"name":"Ship 2","length_m":210,"handling_h":12.0,"yhat":9.64,"lo":0.0,"hi":29.46},{"name":"Ship 3","length_m":366,"handling_h":20.0,"yhat":13.29,"lo":2.71,"hi":34.76},{"name":"Ship 4","length_m":285,"handling_h":16.0,"yhat":22.19,"lo":8.2,"hi":50.56},{"name":"Ship 5","length_m":195,"handling_h":12.0,"yhat":23.15,"lo":13.9,"hi":41.91}],"berth_free":[4.0,2.0,12.0],"plans":{"ai":{"berths":[[0,4],[1,3],[2]],"starts":[9.372,9.639,13.291,22.185,23.15],"planned_wait":0.0},"alt":{"berths":[[0,3],[2],[1,4]],"starts":[9.372,12.0,13.291,22.185,24.0],"planned_wait":3.211}},"c3":{"ai":{"p_wait_gt":[0.19,0.1265,0.4455,0.479,0.3965],"exp_total_wait":15.800876982415211,"total_wait_p10":1.2196779517998488,"total_wait_p90":35.87215234897437},"alt":{"p_wait_gt":[0.19,0.641,0.07,0.47,0.6365],"exp_total_wait":18.903336520635772,"total_wait_p10":5.010627481919834,"total_wait_p90":37.75033520032187}}},{"id":"P02","practice":true,"ships":[{"name":"Ship 1","length_m":172,"handling_h":12.0,"yhat":9.13,"lo":0.0,"hi":28.11},{"name":"Ship 2","length_m":331,"handling_h":20.0,"yhat":10.02,"lo":0.08,"hi":30.17},{"name":"Ship 3","length_m":319,"handling_h":16.0,"yhat":10.87,"lo":1.05,"hi":30.78},{"name":"Ship 4","length_m":334,"handling_h":20.0,"yhat":22.16,"lo":10.37,"hi":46.08},{"name":"Ship 5","length_m":300,"handling_h":16.0,"yhat":23.36,"lo":12.58,"hi":45.22}],"berth_free":[7.0,3.0,4.0],"plans":{"ai":{"berths":[[2,4],[1],[0,3]],"starts":[9.129,10.018,10.867,22.16,26.867],"planned_wait":3.512},"alt":{"berths":[[0,4],[1],[2,3]],"starts":[9.129,10.018,10.867,26.867,23.355],"planned_wait":4.707}},"c3":{"ai":{"p_wait_gt":[0.187,0.148,0.254,0.4525,0.634],"exp_total_wait":16.98156801316268,"total_wait_p10":2.1033081895585775,"total_wait_p90":36.947901042882215},"alt":{"p_wait_gt":[0.3335,0.148,0.156,0.631,0.424],"exp_total_wait":17.07425051603785,"total_wait_p10":1.8609525771681086,"total_wait_p90":37.114721699200885}}}]}</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("scenario-data").textContent);
+const params = new URLSearchParams(location.search);
+const rnd = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toFixed(d);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const cParam = parseInt(params.get("c"), 10);
+const S = {
+  version: DATA.version,
+  session: Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join(""),
+  pid: params.get("pid") || "",
+  condition: [1, 2, 3].includes(cParam) ? cParam : 1 + rnd(3),
+  condition_source: [1, 2, 3].includes(cParam) ? "url" : "random",
+  started: new Date().toISOString(),
+  trials: [], exit: {}, comprehension_attempts: 0,
+};
+const practice = DATA.scenarios.filter((s) => s.practice);
+const main = shuffle(DATA.scenarios.filter((s) => !s.practice));
+const icTrials = shuffle([...Array(main.length).keys()]).slice(0, 2);   // instructed-response items
+const queue = [...practice.map((s) => ({ s, practice: true })), ...main.map((s, k) => ({ s, practice: false, ic: icTrials.includes(k) }))];
+let qi = 0;
+const app = document.getElementById("app");
+const COND_TEXT = {
+  1: "Each ship's arrival is shown as the system's <b>predicted arrival time</b>.",
+  2: "Each ship's arrival is shown as the system's <b>predicted arrival time</b>, with a <b>range</b>: in past data, 8 in 10 ships arrived within that range.",
+  3: "Each ship's arrival is shown as the system's <b>predicted arrival time</b>. For each plan you also see the <b>chance that each ship waits more than 1 hour</b>, and the plan's <b>expected total waiting</b> with a range that covers 8 in 10 simulated outcomes. These figures come from simulating many possible arrival times based on how accurate past predictions were.",
+};
+
+function screen(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+
+function welcome() {
+  screen(`<h1>Berth planning study</h1>
+  <div class="card">
+    <p>You will act as a planner at a container terminal with three berths. In each of ${main.length + practice.length} short scenarios, five ships are on their way and you choose which of two berth plans the terminal will follow.</p>
+    <p>The ships' arrival predictions come from <b>real ship-tracking data</b> from the Port of New York and New Jersey (2024). The terminal itself is simplified: three berths and fixed handling times.</p>
+    <p>The study takes about 25 minutes. No personal information is collected. Your answers are saved in a file that you download at the end${params.get("sink") ? " and are also sent to the researcher" : ""}.</p>
+    <p class="muted">Participation is voluntary; you can stop at any time by closing this page, and nothing is saved unless you finish.</p>
+    <label><input type="checkbox" id="consent"> I am 18 or older, I have read the above and I agree to take part.</label>
+    <p><button id="go" disabled>Start</button></p>
+  </div>`);
+  const cb = document.getElementById("consent"), go = document.getElementById("go");
+  cb.onchange = () => (go.disabled = !cb.checked);
+  go.onclick = instructions;
+}
+
+function instructions() {
+  screen(`<h1>How the task works</h1>
+  <div class="card">
+    <ul>
+      <li>The terminal has <b>three berths</b>. A berth may still be busy with an earlier ship for a few hours.</li>
+      <li>Each ship needs a fixed time at the berth (12, 16 or 20 hours, by ship size).</li>
+      <li>A plan says which berth each ship uses and in what order. <b>Once you commit, the plan is followed exactly</b>: ships are not moved later.</li>
+      <li>If a ship arrives while its berth is still busy, it <b>waits</b>. If it arrives late, the berth stands idle and every ship behind it on that berth is pushed back.</li>
+      <li>${COND_TEXT[S.condition]}</li>
+      <li>An <b>AI planner</b> recommends one of the two plans. The other plan is the best alternative it found. You decide which plan to commit to.</li>
+      <li>Your goal: choose the plan with <b>less actual total waiting</b>. ${params.get("bonus") ? esc(params.get("bonus")) : "You earn a bonus for each scenario where your chosen plan turns out to have less actual waiting."}</li>
+      <li>You will not see the actual outcomes during the study.</li>
+    </ul>
+    <p><button id="go">Continue</button></p>
+  </div>`);
+  document.getElementById("go").onclick = comprehension;
+}
+
+function comprehension() {
+  S.comprehension_attempts += 1;
+  const Q = [
+    ["If a ship arrives while its berth is still busy, what happens?", ["It is moved to a free berth", "It waits until the berth is free", "It skips the port"], 1],
+    ["After you commit to a plan, can ships be moved to other berths?", ["Yes, whenever needed", "No, the plan is followed as written"], 1],
+    ["Which plan should you choose?", ["The one the AI recommends", "The one with less actual total waiting", "The one with fewer ships on berth 1"], 1],
+  ];
+  screen(`<h1>Quick check</h1><div class="card">${Q.map((q, i) => `<p><b>${i + 1}. ${q[0]}</b><br>${q[1].map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${o}</label><br>`).join("")}</p>`).join("")}
+  <p id="msg"></p><button id="go">Check answers</button></div>`);
+  document.getElementById("go").onclick = () => {
+    const ok = Q.every((q, i) => { const r = document.querySelector(`input[name=q${i}]:checked`); return r && +r.value === q[2]; });
+    if (ok) { practiceIntro(); } else {
+      document.getElementById("msg").innerHTML = `<span class="err">Not quite. Please re-read the instructions.</span>`;
+      setTimeout(instructions, 1600);
+    }
+  };
+}
+
+function practiceIntro() {
+  screen(`<h1>Two practice scenarios</h1><div class="card"><p>These two let you get used to the screen. They do not count.</p><button id="go">Start practice</button></div>`);
+  document.getElementById("go").onclick = trial;
+}
+
+function gantt(sc, planKey, tMax) {
+  const plan = sc.plans[planKey], W = 560, left = 70, right = 16, rowH = 60, top = 30, H = top + 3 * rowH + 30;
+  const x = (h) => left + (Math.min(h, tMax) / tMax) * (W - left - right);
+  let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gantt chart of ${planKey === "ai" ? "AI" : "alternative"} plan">`;
+  for (let t = 0; t <= tMax; t += 6) {
+    g += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 6}" y2="${top + 3 * rowH}" stroke="#eceef2"/><text x="${x(t)}" y="${H - 10}" font-size="11" text-anchor="middle" fill="#5b6475">${t}h</text>`;
+  }
+  plan.berths.forEach((seq, k) => {
+    const y0 = top + k * rowH;
+    g += `<text x="8" y="${y0 + 30}" font-size="13" fill="#1d2433">Berth ${k + 1}</text>`;
+    if (sc.berth_free[k] > 0) g += `<rect x="${x(0)}" y="${y0 + 14}" width="${x(sc.berth_free[k]) - x(0)}" height="24" fill="var(--busy)"/><text x="${x(0) + 4}" y="${y0 + 30}" font-size="10" fill="#3a4150">busy</text>`;
+    seq.forEach((i, j) => {
+      const sh = sc.ships[i], st = plan.starts[i], fin = st + sh.handling_h, yb = y0 + 14;
+      const ym = yb - 5 - 6 * (j % 2);                     // stagger markers of consecutive ships on one berth
+      if (st > sh.yhat + 1e-6) g += `<line x1="${x(sh.yhat)}" x2="${x(st)}" y1="${yb + 27}" y2="${yb + 27}" stroke="var(--wait)" stroke-width="2" stroke-dasharray="4 3"/>`;
+      const pct = S.condition === 3 ? ` · ${Math.round(sc.c3[planKey].p_wait_gt[i] * 100)}%` : "";
+      g += `<rect x="${x(st)}" y="${yb}" width="${Math.max(x(fin) - x(st), 2)}" height="24" rx="3" fill="var(--ship)"/><text x="${x(st) + 5}" y="${yb + 16}" font-size="12" fill="var(--ship-ink)">${esc(sh.name)}${pct}</text>`;
+      if (S.condition === 2) {
+        g += `<line x1="${x(sh.lo)}" x2="${x(sh.hi)}" y1="${ym}" y2="${ym}" stroke="#1d2433" stroke-width="1.5"/><line x1="${x(sh.lo)}" x2="${x(sh.lo)}" y1="${ym - 4}" y2="${ym + 4}" stroke="#1d2433" stroke-width="1.5"/><line x1="${x(sh.hi)}" x2="${x(sh.hi)}" y1="${ym - 4}" y2="${ym + 4}" stroke="#1d2433" stroke-width="1.5"/>`;
+      }
+      g += `<path d="M ${x(sh.yhat) - 5} ${ym - 6} L ${x(sh.yhat) + 5} ${ym - 6} L ${x(sh.yhat)} ${ym + 1} Z" fill="#1d2433"/>`;
+    });
+  });
+  return g + "</svg>";
+}
+
+function trial() {
+  if (qi >= queue.length) return exitQuestions();
+  const { s: sc, practice: isPractice, ic } = queue[qi];
+  if (!isPractice && practice.length && !S.mainIntroShown) { S.mainIntroShown = true; return mainIntro(); }
+  const aiIsA = rnd(2) === 0;
+  const label = { ai: aiIsA ? "A" : "B", alt: aiIsA ? "B" : "A" };
+  const order = aiIsA ? ["ai", "alt"] : ["alt", "ai"];
+  let tMax = 0;
+  for (const k of ["ai", "alt"]) sc.ships.forEach((sh, i) => { tMax = Math.max(tMax, sc.plans[k].starts[i] + sh.handling_h); });
+  if (S.condition === 2) sc.ships.forEach((sh) => { tMax = Math.max(tMax, sh.hi); });
+  tMax = Math.ceil(tMax / 6) * 6;
+  const nMain = queue.filter((q) => !q.practice).length, done = queue.slice(0, qi).filter((q) => !q.practice).length;
+  const shipRows = sc.ships.map((sh) => `<tr><td>${esc(sh.name)}</td><td>${Math.round(sh.length_m)} m</td><td>${sh.handling_h} h</td><td>in ${fmt(sh.yhat)} h</td>${S.condition === 2 ? `<td>${fmt(sh.lo)}–${fmt(sh.hi)} h</td>` : ""}</tr>`).join("");
+  const planCard = (k) => `<div class="card"><h2>Plan ${label[k]}</h2>${gantt(sc, k, tMax)}
+    <p class="stat">Planned waiting if every ship arrives as predicted: <b>${fmt(sc.plans[k].planned_wait)} h</b></p>
+    ${S.condition === 3 ? `<p class="stat">Expected total waiting: <b>${fmt(sc.c3[k].exp_total_wait)} h</b> (8 in 10 outcomes: ${fmt(sc.c3[k].total_wait_p10)}–${fmt(sc.c3[k].total_wait_p90)} h)</p>` : ""}</div>`;
+  const legend = `<div class="legend"><span>▼ predicted arrival</span>${S.condition === 2 ? "<span>├─┤ arrival range (8 in 10 ships arrive inside it)</span>" : ""}<span style="color:var(--wait)">- - - planned waiting</span><span>▇ ship at berth</span><span style="color:#8a909c">▇ berth busy with an earlier ship</span>${S.condition === 3 ? "<span>Ship 1 · 20% = 20% chance this ship waits more than 1 hour</span>" : ""}</div>`;
+  const conf = ic
+    ? `<p><b>How confident are you in your choice?</b> <span class="muted">(Attention check: for this question, please select 2.)</span></p>`
+    : `<p><b>How confident are you in your choice?</b> <span class="muted">1 = not at all, 7 = completely</span></p>`;
+  screen(`${isPractice ? `<p class="muted">Practice ${qi + 1} of ${practice.length}</p>` : `<div class="progress"><div style="width:${(100 * done) / nMain}%"></div></div><p class="muted">Scenario ${done + 1} of ${nMain}</p>`}
+    <div class="card"><h2>Ships on their way</h2><table><thead><tr><th>Ship</th><th>Length</th><th>Time at berth</th><th>Predicted arrival</th>${S.condition === 2 ? "<th>Arrival range (8 in 10)</th>" : ""}</tr></thead><tbody>${shipRows}</tbody></table>
+    <p class="muted">Berths free in: ${sc.berth_free.map((f, k) => `Berth ${k + 1}: ${f === 0 ? "now" : `${f} h`}`).join(" · ")}</p></div>
+    <p class="rec">The AI planner recommends <b>Plan ${label.ai}</b>.</p>
+    <div class="row">${order.map(planCard).join("")}</div>${legend}
+    <div class="card"><p><b>Which plan do you commit to?</b></p>
+      <div class="choice">${["A", "B"].map((l) => `<label><input type="radio" name="choice" value="${l}"> <span>Commit to Plan ${l}</span></label>`).join("")}</div>
+      ${conf}<div class="scale">${[1, 2, 3, 4, 5, 6, 7].map((v) => `<label><input type="radio" name="conf" value="${v}">${v}</label>`).join("")}</div>
+      <p><button id="go" disabled>Next</button></p></div>`);
+  const t0 = performance.now();
+  let tChoice = null;
+  const go = document.getElementById("go");
+  const check = () => { go.disabled = !(document.querySelector("input[name=choice]:checked") && document.querySelector("input[name=conf]:checked")); };
+  document.querySelectorAll("input[name=choice]").forEach((el) => (el.onchange = () => { tChoice = tChoice ?? performance.now(); check(); }));
+  document.querySelectorAll("input[name=conf]").forEach((el) => (el.onchange = check));
+  go.onclick = () => {
+    const choice = document.querySelector("input[name=choice]:checked").value;
+    const confidence = +document.querySelector("input[name=conf]:checked").value;
+    S.trials.push({
+      session: S.session, pid: S.pid, condition: S.condition, version: S.version,
+      trial_index: qi, scenario_id: sc.id, practice: isPractice, ai_label: label.ai, ai_position: aiIsA ? "left" : "right",
+      choice, followed_ai: choice === label.ai, confidence: ic ? "" : confidence, instructed_item: !!ic,
+      instructed_pass: ic ? confidence === 2 : "", rt_choice_ms: Math.round((tChoice ?? performance.now()) - t0),
+      rt_total_ms: Math.round(performance.now() - t0), timestamp: new Date().toISOString(),
+    });
+    qi += 1;
+    trial();
+  };
+}
+
+function mainIntro() {
+  screen(`<h1>Practice done</h1><div class="card"><p>The ${queue.filter((q) => !q.practice).length} real scenarios start now. Each scenario is a different situation; take the time you need.</p><button id="go">Start</button></div>`);
+  document.getElementById("go").onclick = trial;
+}
+
+function exitQuestions() {
+  screen(`<h1>Almost done</h1><div class="card">
+    <p><b>1. How much experience do you have with port, shipping or logistics planning?</b><br>
+      <select id="exp"><option value="">Choose…</option><option>none</option><option>studied it</option><option>worked in it under 2 years</option><option>worked in it 2 years or more</option></select></p>
+    <p><b>2. How comfortable are you with probabilities and statistics?</b> <span class="muted">1 = not at all, 5 = very</span></p>
+    <div class="scale">${[1, 2, 3, 4, 5].map((v) => `<label><input type="radio" name="stats" value="${v}">${v}</label>`).join("")}</div>
+    <p><b>3. Overall, how much did you trust the AI planner's recommendations?</b> <span class="muted">1 = not at all, 7 = completely</span></p>
+    <div class="scale">${[1, 2, 3, 4, 5, 6, 7].map((v) => `<label><input type="radio" name="trust" value="${v}">${v}</label>`).join("")}</div>
+    <p><b>4. In a sentence or two, how did you decide between the plans?</b> <span class="muted">(optional; please do not include personal details)</span></p>
+    <textarea id="how" rows="3"></textarea>
+    <p><button id="go" disabled>Finish</button></p></div>`);
+  const go = document.getElementById("go");
+  const check = () => { go.disabled = !(document.getElementById("exp").value && document.querySelector("input[name=stats]:checked") && document.querySelector("input[name=trust]:checked")); };
+  document.getElementById("exp").onchange = check;
+  document.querySelectorAll("input[name=stats],input[name=trust]").forEach((el) => (el.onchange = check));
+  go.onclick = () => {
+    S.exit = { experience: document.getElementById("exp").value, stats_comfort: +document.querySelector("input[name=stats]:checked").value,
+      trust_overall: +document.querySelector("input[name=trust]:checked").value, how_decided: document.getElementById("how").value.trim() };
+    finish();
+  };
+}
+
+function toCSV() {
+  const extra = { comprehension_attempts: S.comprehension_attempts, condition_source: S.condition_source, started: S.started,
+    experience: S.exit.experience, stats_comfort: S.exit.stats_comfort, trust_overall: S.exit.trust_overall, how_decided: S.exit.how_decided };
+  const rows = S.trials.map((t) => ({ ...t, ...extra }));
+  const cols = Object.keys(rows[0]);
+  const cell = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+}
+
+function finish() {
+  const csv = toCSV();
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const name = `berthtrust_${S.session}.csv`;
+  const sink = params.get("sink");
+  if (sink) { try { fetch(sink, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: csv }); } catch (e) { /* the download below is the record */ } }
+  screen(`<h1>Thank you</h1><div class="card">
+    <p>Please download your answers and send the file to the researcher as instructed.</p>
+    <p><a href="${url}" download="${name}"><button>Download my answers</button></a></p>
+    ${params.get("cc") ? `<p>Your completion code: <b>${esc(params.get("cc"))}</b></p>` : ""}
+    <p class="muted">Session ${S.session}</p></div>`);
+}
+
+welcome();
+</script>
+</body>
+</html>
