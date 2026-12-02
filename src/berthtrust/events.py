@@ -191,8 +191,8 @@ def build_snapshots(df: pd.DataFrame, visits: pd.DataFrame) -> pd.DataFrame:
 
 
 def split_of(ts: pd.Series) -> pd.Series:
-    """SPEC v1.4 §2 B1: train = Jan-Mar, calibration = Apr, test = May-Jun.
+    """SPEC v2.0 §2 B1 (final protocol): train = Jan-Apr, calibration = May-Jun, test = Jul-Aug.
     Applied to the visit's arrival time, so all snapshots of one visit stay in one set."""
     m = ts.dt.month
-    return pd.Series(np.select([m <= 3, m == 4, (m == 5) | (m == 6)], ["train", "calibration", "test"], "outside"),
+    return pd.Series(np.select([m <= 4, (m == 5) | (m == 6), (m == 7) | (m == 8)], ["train", "calibration", "test"], "outside"),
                      index=ts.index)

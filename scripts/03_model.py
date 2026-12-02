@@ -18,7 +18,7 @@ if __name__ == "__main__":
     visits = pd.read_parquet(os.path.join(PROC, "visits.parquet"))
     snaps = pd.read_parquet(os.path.join(PROC, "snapshots.parquet"))
 
-    tv = visits[(visits["split"] == "train") & visits["harbor_entry_ts"].notna()]
+    tv = visits[(visits["split"] == "train") & visits["harbor_entry_ts"].notna()]   # Jan-Apr
     pilot = (tv["arrival_ts"] - tv["harbor_entry_ts"]).dt.total_seconds() / 3600.0
     pilot_offset = float(pilot.median())
     snaps = M.add_physics_eta(snaps, pilot_offset)
@@ -30,12 +30,13 @@ if __name__ == "__main__":
     model.save_model(os.path.join(MODELS, "arrival_xgb.json"))
     q_lo_m.save_model(os.path.join(MODELS, "spread_q10.json"))
     q_hi_m.save_model(os.path.join(MODELS, "spread_q90.json"))
-    cal = M.calibrate(model, q_lo_m, q_hi_m, calib)     # calibration month: used once, after freezing
+    method = json.load(open(os.path.join(MODELS, "method_choice.json")))["method"]   # chosen on development data
+    cal = M.calibrate(method, model, q_lo_m, q_hi_m, calib)   # calibration months: used once, after freezing
     cal["pilot_offset_h"] = pilot_offset
     cal["params"] = best
     M.save_calibration(cal, os.path.join(MODELS, "conformal_calibration.json"))
 
-    iv = M.intervals(model, q_lo_m, q_hi_m, cal, test)  # test months: scored once
+    iv = M.intervals(model, q_lo_m, q_hi_m, cal, test)  # test months (Jul-Aug): scored once
     iv = iv.merge(test[["visit_id", "t", "physics_eta", "length_m", "dist_nm", "sog_mean_1h"]], on=["visit_id", "t"])
     iv.to_parquet(os.path.join(PROC, "test_intervals.parquet"), index=False)
     median_y = float(train["y_hours"].median())
@@ -47,7 +48,7 @@ if __name__ == "__main__":
              f"Train snapshots {len(train):,} ({train['visit_id'].nunique()} visits); calibration {len(calib):,} "
              f"({calib['visit_id'].nunique()}); test {len(test):,} ({test['visit_id'].nunique()}).", "",
              f"Pilotage offset (median harbour entry → berth arrival, train visits, n = {len(pilot)}): {pilot_offset:.2f} h.",
-             f"Chosen hyper-parameters (time-ordered CV inside Jan–Mar): {best}.", "",
+             f"Chosen hyper-parameters (time-ordered CV inside Jan–Apr): {best}.", "",
              "## Point accuracy on the test months (G3: reported, no pass/fail)", "",
              "MAE in hours; 95% CIs resample whole visits.", "",
              "| Subset | Snapshots | XGBoost | Physics ETA | Train median |", "|---|---|---|---|---|"]
@@ -59,10 +60,10 @@ if __name__ == "__main__":
             cells.append(f"{est:.2f} [{lo:.2f}, {hi:.2f}]")
         lines.append(f"| {name} | {len(sub):,} | " + " | ".join(cells) + " |")
 
+    groups = "; ".join(f"{k}: n={g['n']:,}, [{g['z_lo']:+.3f}, {g['z_hi']:+.3f}]" for k, g in cal["groups"].items())
     lines += ["", "## 80% conformal intervals on the test months (G2)", "",
-              f"Method: normalised split conformal (SPEC v1.4). Spread = q0.90 − q0.10 from two XGBoost quantile models "
-              f"(train only, floor {M.SPREAD_FLOOR_H} h). Calibration scores z = (y − ŷ) / spread, n = {cal['n']:,}: "
-              f"interval = ŷ + spread × [{cal['z_lo']:+.3f}, {cal['z_hi']:+.3f}].", "",
+              f"Method **{method}** (chosen on development data, `reports/method_selection.md`). Spread = q0.90 − q0.10 from "
+              f"two XGBoost quantile models (train only, floor {M.SPREAD_FLOOR_H} h). Calibration score quantiles by group: {groups}.", "",
               "| Horizon bin (by ŷ) | Test snapshots | Coverage [95% CI] | Mean width (h) | Width 10th–90th pct (h) | Bin rule [0.70, 0.90] |",
               "|---|---|---|---|---|---|"]
     rel = iv[iv["yhat"] <= 24]
@@ -88,5 +89,5 @@ if __name__ == "__main__":
               f"{'pass' if overall_ok else 'FAIL'}).", "", f"**G2: {'PASS' if g2 else 'FAIL'}**", "",
               "## Cross-validation inside the train months", "", cv.round(3).to_markdown(index=False)]
     open(os.path.join(ROOT, "reports", "arrival_model.md"), "w").write("\n".join(lines) + "\n")
-    json.dump({"G2": bool(g2), "coverage_le24": cov_rel}, open(os.path.join(MODELS, "gates_model.json"), "w"))
+    json.dump({"G2": bool(g2), "coverage_le24": cov_rel, "method": method}, open(os.path.join(MODELS, "gates_model.json"), "w"))
     print("\n".join(lines))

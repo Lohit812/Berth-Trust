@@ -3,9 +3,10 @@ export PYTHONPATH := src
 
 .PHONY: data build test all
 data:
-	$(PY) scripts/01_download_clip.py 2024-01-01 2024-06-30
+	$(PY) scripts/01_download_clip.py 2024-01-01 2024-08-31
 build:
 	$(PY) scripts/02_events.py
+	$(PY) scripts/10_select_method.py
 	$(PY) scripts/03_model.py
 	$(PY) scripts/04_scenarios.py
 	$(PY) scripts/05_build_app.py

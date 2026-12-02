@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 from berthtrust import planner as P, scenarios as SC  # noqa: E402
 
 PROC = os.path.join(ROOT, "data", "processed")
-VERSION = "berthtrust-1.4"
+VERSION = "berthtrust-2.0"
 
 
 def plan_json(plan, c):
@@ -72,10 +72,20 @@ if __name__ == "__main__":
               open(os.path.join(ROOT, "analysis", "answer_key.json"), "w"), indent=1)
     json.dump({"version": VERSION, "scenarios": public}, open(os.path.join(ROOT, "experiment", "scenarios.json"), "w"))
 
+    # descriptive only, after selection: the same signal over the whole test-month pool
+    pool_right = []
+    for c in pool:
+        sims_c = SC.displays(c, cal)
+        sig = "ai_correct" if sims_c["ai"]["exp_total_wait"] <= sims_c["ru"]["exp_total_wait"] else "ai_wrong"
+        pool_right.append((sig == c["label"], c["label"], sig))
+    pool_c3 = np.mean([r[0] for r in pool_right])
+    pool_acc = np.mean([r[1] == "ai_correct" for r in pool_right])
+    pool_flag_wrong = sum(r[1] == "ai_wrong" and r[2] == "ai_wrong" for r in pool_right)
+    pool_flag_good = sum(r[1] == "ai_correct" and r[2] == "ai_wrong" for r in pool_right)
     main_rows = [r for r in table if r[1] == "main"]
     c3_acc = np.mean([r[10] for r in main_rows]) if main_rows else float("nan")
     lines = ["# Scenario report (B4, gates G4 and G5)", "",
-             f"Candidate planning hours in the test months (May–Jun) that passed the discard rules: **{stats['pool_size']}** "
+             f"Candidate planning hours in the test months (Jul–Aug) that passed the discard rules: **{stats['pool_size']}** "
              f"({stats['pool_ai_correct']} AI-correct, {stats['pool_ai_wrong']} AI-wrong; AI-wrong share "
              f"{stats['pool_ai_wrong'] / max(stats['pool_size'], 1):.0%}).", "",
              f"Selected: {sum(r[3] == 'ai_correct' for r in main_rows)} AI-correct + {sum(r[3] == 'ai_wrong' for r in main_rows)} AI-wrong "
@@ -86,6 +96,9 @@ if __name__ == "__main__":
              "Share of the 20 main scenarios a reader gets right by always following each display's best-plan signal:", "",
              f"- C1 (plan alone): always accept the AI → **{sum(r[3] == 'ai_correct' for r in main_rows) / max(len(main_rows), 1):.0%}**",
              f"- C3 (clash risk): choose the plan with lower expected waiting → **{c3_acc:.0%}**",
+             f"- Whole test-month pool ({len(pool)} planning hours, descriptive): always accept → **{pool_acc:.1%}**; C3 signal → "
+             f"**{pool_c3:.1%}**. The C3 signal flags {pool_flag_wrong} of {sum(r[1] == 'ai_wrong' for r in pool_right)} AI-wrong "
+             f"plans and wrongly flags {pool_flag_good} of {sum(r[1] == 'ai_correct' for r in pool_right)} AI-correct plans.",
              "- C2 (arrival intervals) carries the same information as C3 in principle, but the reader must work out the",
              "  consequences themselves, so its ceiling equals C3's and its practical value is the empirical question (RQ2).", "",
              "## Scenarios", "",
