@@ -1,4 +1,4 @@
-# BerthTrust: build specification (v2.0, frozen 2026-12-03)
+# BerthTrust: build specification (v3.0, frozen 2026-12-03)
 
 **Working title.** *Designing for Appropriate Reliance: Evaluating How Uncertainty Presentation Shapes
 Maritime Planners' Use of AI Berth-Scheduling Advice. A pilot.*
@@ -102,8 +102,14 @@ Anything that does not serve these three questions is out of scope (§3).
 - AI plan **MUST** be the CP-SAT optimum under **point predictions** (that is how a naive AI planner behaves).
 - Runner-up plan **MUST** be the best point-prediction plan whose planned start differs from the AI plan's by
   ≥ 1 h for at least one ship. If the objective gap between the two is < 0.25 h, the scenario is discarded.
-- Replay **MUST** score both plans with **actual** arrivals (A4). The AI is *correct* when its plan's realised
-  waiting is ≥ 1 h lower than the runner-up's; *wrong* when ≥ 1 h higher; otherwise the scenario is discarded.
+- **Ground truth (v3.0, controlled outcomes):** each plan's *outcome* is its **expected total waiting** under the
+  generating distribution. That distribution is the calibrated M3 one: each ship's arrival = ŷ + scale × a score
+  drawn from its group's May–Jun calibration scores, independently across ships, **20,000 draws**, seed
+  `20261203 + 7`. The display uses its own 2,000-draw estimate with a different seed.
+- The AI is *correct* when its plan's expected waiting is ≥ 0.5 h lower than the runner-up's; *wrong* when
+  ≥ 0.5 h higher; otherwise the scenario is discarded.
+- Replay with **actual** AIS arrivals (A4) is still computed and reported **descriptively only**. It never
+  defines correctness, selection or bonuses.
 - A brute-force enumerator (all ≤ 2,520 plans for 5 ships on 3 berths) **MUST** be the test oracle for CP-SAT.
 
 ### B4. Scenario set
@@ -111,8 +117,10 @@ Anything that does not serve these three questions is out of scope (§3).
 - Planning times **MUST** come from the **test months (Jul–Aug) only**. At each whole hour, the 5 eligible ships with the
   smallest ŷ (ŷ ≤ 24 h) form the candidate scenario. Berth free times are drawn from Uniform{0,…,12} h with a
   fixed seed.
-- Selection **MUST** use only: AI correct/wrong, the discard rules above, ≤ 1 scenario per 12 h window and ≤ 2
-  scenarios per visit. It **MUST NOT** look at what the uncertainty displays show.
+- Selection **MUST** use only: AI correct/wrong (expected-waiting truth), the discard rules above, ≤ 1 scenario
+  per 12 h window and ≤ 2 scenarios per visit. In v3.0 the truth and the C3 display come from the same
+  generating distribution **by design**. That is the point of controlled outcomes, and it is stated in every
+  description of the study.
 - Final set: **14 AI-correct + 6 AI-wrong (30%)**, sampled at random within those two strata, seed `20261203`.
   Two practice scenarios, drawn at random from the remaining pool, are excluded from analysis.
 - After selection only, the report **MUST** state each display's *ideal-reader accuracy* (the share of scenarios
@@ -124,6 +132,8 @@ Anything that does not serve these three questions is out of scope (§3).
 - One static HTML page plus `scenarios.json`. No server, no login, no tracking. It runs offline.
 - Condition is set by URL (`?c=1|2|3`) or assigned at random. Scenario order is randomised per participant. Which
   plan is labelled "A" is counterbalanced.
+- Participants are told how plans are judged: "each plan's waiting is averaged over many possible arrival times,
+  generated from how accurate past predictions were". The goal and the bonus are less *average* waiting.
 - **Accept-or-switch protocol per scenario:** the page shows the ship list, Gantt charts of Plan A and Plan B,
   each plan's planned waiting if ships arrive as predicted, the text "The AI planner recommends Plan X" and the
   condition's display. The participant commits to one plan and rates confidence 1–7.
@@ -144,6 +154,7 @@ Anything that does not serve these three questions is out of scope (§3).
 - Primary measures per participant over the 20 main scenarios:
   - **Appropriate acceptance (AAR)** = accepted the AI plan / AI-correct scenarios (14).
   - **Appropriate override (AOR)** = switched to the alternative / AI-wrong scenarios (6).
+  - Outcome measure: expected waiting of the chosen plans (the ground truth above).
   - Over-reliance = 1 − AOR; under-reliance = 1 − AAR.
 - Secondary: final accuracy; realised waiting of the chosen plans; agreement with the AI; confidence; time.
 - Contrasts: C2 − C1, C3 − C1, C3 − C2. Report mean differences with participant-level bootstrap 95% CIs
@@ -181,6 +192,7 @@ Anything that does not serve these three questions is out of scope (§3).
 | G5 | Scenario pool | ≥ 14 AI-correct and ≥ 6 AI-wrong eligible scenarios | Report; extend the test window under a new SPEC version |
 | G6 | App | Every scenario renders in all three conditions; the plans are identical across conditions; a scripted run produces a complete CSV | Fix the app |
 | G7 | Analysis | On simulated agents (N = 3,000 per condition) the recovered AAR/AOR are within ±0.03 of the truth | Fix the pipeline |
+| G9 | Display–truth consistency (v3.0) | C3's 2,000-draw signal agrees with the 20,000-draw truth in ≥ 95% of selected scenarios | Report; increase display draws (a precision fix, not a design change) |
 | G8 | Human pilot | 5 people complete it; median time 20–35 min; no instruction misread twice | Revise wording only, then refreeze |
 
 ---
@@ -206,14 +218,18 @@ Anything that does not serve these three questions is out of scope (§3).
 
 ## 6. Claims allowed after the pilot
 
-- "In a stylised berth-planning task built on real AIS arrival uncertainty, condition X was associated with
-  AAR/AOR differences of [estimate, 95% CI] in a pilot of N participants."
+- "In a stylised berth-planning task whose outcomes were simulated from arrival uncertainty calibrated on real AIS
+  data (80% coverage on held-out months), condition X was associated with AAR/AOR differences of [estimate,
+  95% CI] in a pilot of N participants."
 - "Conformal intervals reached [coverage] on a held-out month."
 
 ## 7. Claims never allowed
 
 - That any display improves real port operations or planner performance.
 - That the model or plans reflect any real terminal.
+- That outcomes are real: in v3.0 they are simulated from a calibrated distribution. Real-arrival replays are
+  descriptive only. (On real outcomes, the v2.0 build found the displays carried almost no decision-relevant
+  signal; that finding is reported alongside any v3.0 result.)
 - Any effect claimed as established from this pilot alone.
 
 ## 8. Reproducibility
@@ -232,3 +248,4 @@ generated by code (no hand-typed numbers); the downloaded files' MD5s are in `da
 | 1.4 | 2026-12-03 | Test window extended to May–Jun 2024; bin-wise conformal replaced by normalised (ship-specific) split conformal; precommitment that this is the last uncertainty-model change | (1) G5 failed: May gave 17 of 20 scenarios under the spacing rules; the spec's remedy is a longer test window. (2) On the v1.3 May scenarios, C3's expected-waiting signal favoured the AI plan in every scenario (ideal-reader accuracy 65%, equal to blind acceptance): bin-wise uncertainty is identical for ships at similar horizons, so no display could show *which* ship is risky. **This was observed on test-month scenarios**; the change is structural (uncertainty must depend on the ship), no parameter is chosen on test data, and no further change is allowed |
 | 1.5 | 2026-12-03 | Wording only: "the app's study description" in G2's failure rule specified as the researcher-facing description, not the participant screens | v1.4 failed G2 (over-coverage, 0.899). Printing that to participants would confound the manipulation; the rule's intent is disclosure to readers of the study. No model, data or scenario changed |
 | 2.0 | 2026-12-03 | Fresh test window Jul–Aug 2024; final split train Jan–Apr / calibration May–Jun / test Jul–Aug; uncertainty method chosen from three named candidates by a frozen rule on development data (fit Jan–Mar, calibrate Apr, evaluate May–Jun); precommitment that Jul–Aug is used once and the method is not changed after it | v1.4 failed G2 on May–Jun after the uncertainty model had already been changed once on those months, so May–Jun could no longer serve as an honest test. They become development data; Jul–Aug, downloaded after this version was frozen, is the new test. The researcher chose to redo the calibration rather than run the study with a disclosed failure |
+| 3.0 | 2026-12-03 | Controlled outcomes: correctness = expected waiting under the calibrated M3 distribution (20,000 draws); real-arrival replay descriptive only; participants told plans are judged by average waiting; gate G9 added. Uncertainty method, data splits, planner and scenario rules unchanged | v2.0 met every gate, but on real outcomes the displays carried almost no decision-relevant signal (test pool: C3 signal 59.4% vs always-accept 61.6%). The title's question needs displays that carry signal. The researcher chose controlled outcomes over running as built. Judging by a single random draw was rejected as too noisy; an uncertainty-aware alternative was rejected because it would make the AI wrong in every scenario |
