@@ -1,4 +1,4 @@
-"""B1: visits and snapshots for 2024-01-01..2024-08-31; writes data/processed/ and reports/data_report.md (G1)."""
+"""B1: visits and snapshots for 2024-01-01..2024-10-31; writes data/processed/ and reports/data_report.md (G1)."""
 import glob
 import json
 import os
@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 from berthtrust import events as E  # noqa: E402
 
 OUT = os.path.join(ROOT, "data", "processed")
-EXPECTED_DAYS = pd.date_range("2024-01-01", "2024-08-31").strftime("%Y-%m-%d").tolist()
+EXPECTED_DAYS = pd.date_range("2024-01-01", "2024-10-31").strftime("%Y-%m-%d").tolist()
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
@@ -35,7 +35,7 @@ if __name__ == "__main__":
              + (f" ({', '.join(missing)})" if missing else ""), "",
              f"AIS points (cargo types 70-79, within 300 nm): {len(df):,}; distinct MMSI: {df['mmsi'].nunique():,}", "",
              "| Split | Months | Visits | Visits with ≥1 snapshot | Snapshots |", "|---|---|---|---|---|"]
-    for sp, months in (("train", "Jan–Apr"), ("calibration", "May–Jun"), ("test", "Jul–Aug")):
+    for sp, months in (("train", "Jan–Apr"), ("calibration", "May–Jun"), ("test", "Jul–Aug"), ("test_ext", "Sep–Oct")):
         nv = int(vc.get(sp, 0))
         nvs = int(snaps.loc[snaps["split"] == sp, "visit_id"].nunique())
         lines.append(f"| {sp} | {months} | {nv} | {nvs} | {int(sc.get(sp, 0)):,} |")

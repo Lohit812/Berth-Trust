@@ -41,3 +41,7 @@ Overall coverage for ŷ ≤ 24 h: **0.805** [95% CI 0.774, 0.833] (rule [0.75, 0
 |           3 |            400 |                  5 |       9.788 |       9.887 |       9.816 |         9.83  |
 |           5 |            400 |                 20 |       9.986 |      10.002 |       9.888 |         9.959 |
 |           5 |            400 |                  5 |      10.174 |      10.046 |       9.883 |        10.034 |
+
+## Second held-out check: Sep–Oct 2024 (SPEC v3.1; same models and calibration)
+
+Coverage for ŷ ≤ 24 h: **0.768** [95% CI 0.735, 0.801]; by horizon: 0-6h 0.825, 6-12h 0.770, 12-24h 0.757; mean width 24.2 h. G2 rules on Sep–Oct: **PASS**.

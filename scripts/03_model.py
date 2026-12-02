@@ -23,7 +23,7 @@ if __name__ == "__main__":
     pilot_offset = float(pilot.median())
     snaps = M.add_physics_eta(snaps, pilot_offset)
     snaps["arrival_month"] = snaps["arrival_ts"].dt.month
-    train, calib, test = (snaps[snaps["split"] == s].copy() for s in ("train", "calibration", "test"))
+    train, calib, test, test_ext = (snaps[snaps["split"] == s].copy() for s in ("train", "calibration", "test", "test_ext"))
 
     model, best, cv = M.select_and_fit(train)
     q_lo_m, q_hi_m = M.fit_spread(train, best)
@@ -38,7 +38,11 @@ if __name__ == "__main__":
 
     iv = M.intervals(model, q_lo_m, q_hi_m, cal, test)  # test months (Jul-Aug): scored once
     iv = iv.merge(test[["visit_id", "t", "physics_eta", "length_m", "dist_nm", "sog_mean_1h"]], on=["visit_id", "t"])
-    iv.to_parquet(os.path.join(PROC, "test_intervals.parquet"), index=False)
+    iv_ext = M.intervals(model, q_lo_m, q_hi_m, cal, test_ext).merge(
+        test_ext[["visit_id", "t", "physics_eta", "length_m", "dist_nm", "sog_mean_1h"]], on=["visit_id", "t"])
+    # scenario window Jul-Oct (SPEC v3.1); the G2 gate below is still computed on Jul-Aug only
+    pd.concat([iv.assign(split="test"), iv_ext.assign(split="test_ext")]).to_parquet(
+        os.path.join(PROC, "test_intervals.parquet"), index=False)
     median_y = float(train["y_hours"].median())
 
     def mae(col):
@@ -88,6 +92,13 @@ if __name__ == "__main__":
     lines += ["", f"Overall coverage for ŷ ≤ 24 h: **{cov_rel:.3f}** [95% CI {lo:.3f}, {hi:.3f}] (rule [0.75, 0.85]: "
               f"{'pass' if overall_ok else 'FAIL'}).", "", f"**G2: {'PASS' if g2 else 'FAIL'}**", "",
               "## Cross-validation inside the train months", "", cv.round(3).to_markdown(index=False)]
+    g2e = M.g2_check(iv_ext)
+    lo_e, hi_e = M.visit_bootstrap(iv_ext[iv_ext["yhat"] <= 24], lambda d: float(d["covered"].mean()), n_boot=1000)
+    lines += ["", "## Second held-out check: Sep–Oct 2024 (SPEC v3.1; same models and calibration)", "",
+              f"Coverage for ŷ ≤ 24 h: **{g2e['overall']:.3f}** [95% CI {lo_e:.3f}, {hi_e:.3f}]; by horizon: "
+              + ", ".join(f"{k} {v:.3f}" for k, v in g2e["per_bin"].items())
+              + f"; mean width {g2e['mean_width']:.1f} h. G2 rules on Sep–Oct: **{'PASS' if g2e['pass'] else 'FAIL'}**."]
     open(os.path.join(ROOT, "reports", "arrival_model.md"), "w").write("\n".join(lines) + "\n")
-    json.dump({"G2": bool(g2), "coverage_le24": cov_rel, "method": method}, open(os.path.join(MODELS, "gates_model.json"), "w"))
+    json.dump({"G2": bool(g2), "coverage_le24": cov_rel, "method": method, "G2_sep_oct": bool(g2e["pass"]),
+               "coverage_le24_sep_oct": g2e["overall"]}, open(os.path.join(MODELS, "gates_model.json"), "w"))
     print("\n".join(lines))

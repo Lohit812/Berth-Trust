@@ -7,22 +7,22 @@ tolerance ±0.03).
 | Condition | Measure | True | Recovered | Within tolerance |
 |---|---|---|---|---|
 | C1 | AAR | 0.90 | 0.900 | yes |
-| C1 | AOR | 0.20 | 0.198 | yes |
+| C1 | AOR | 0.20 | 0.203 | yes |
 | C2 | AAR | 0.85 | 0.852 | yes |
-| C2 | AOR | 0.35 | 0.348 | yes |
-| C3 | AAR | 0.80 | 0.801 | yes |
-| C3 | AOR | 0.50 | 0.508 | yes |
+| C2 | AOR | 0.35 | 0.347 | yes |
+| C3 | AAR | 0.80 | 0.798 | yes |
+| C3 | AOR | 0.50 | 0.502 | yes |
 
 Contrast recovery (true difference vs estimate, 95% bootstrap CI):
 
 | Measure | Contrast | True | Estimate | 95% CI |
 |---|---|---|---|---|
-| AAR | C2 - C1 | -0.05 | -0.048 | [-0.052, -0.044] |
-| AAR | C3 - C1 | -0.10 | -0.099 | [-0.103, -0.094] |
-| AAR | C3 - C2 | -0.05 | -0.051 | [-0.056, -0.046] |
-| AOR | C2 - C1 | +0.15 | +0.149 | [+0.140, +0.158] |
-| AOR | C3 - C1 | +0.30 | +0.309 | [+0.301, +0.319] |
-| AOR | C3 - C2 | +0.15 | +0.160 | [+0.150, +0.170] |
+| AAR | C2 - C1 | -0.05 | -0.047 | [-0.052, -0.043] |
+| AAR | C3 - C1 | -0.10 | -0.101 | [-0.106, -0.096] |
+| AAR | C3 - C2 | -0.05 | -0.054 | [-0.059, -0.048] |
+| AOR | C2 - C1 | +0.15 | +0.143 | [+0.134, +0.152] |
+| AOR | C3 - C1 | +0.30 | +0.299 | [+0.289, +0.308] |
+| AOR | C3 - C2 | +0.15 | +0.155 | [+0.145, +0.165] |
 
 Exclusion rules (failed instructed item; incomplete) applied correctly: **yes**
 

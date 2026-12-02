@@ -89,21 +89,21 @@ if __name__ == "__main__":
     g9 = c3_acc >= 0.95
     actual_agree = np.mean([(r[11] <= r[12]) == (r[3] == "ai_correct") for r in main_rows])
     lines = ["# Scenario report (B4, gates G4 and G5)", "",
-             f"Candidate planning hours in the test months (Jul–Aug) that passed the discard rules: **{stats['pool_size']}** "
+             f"Candidate planning hours in the scenario window (Jul–Oct) that passed the discard rules: **{stats['pool_size']}** "
              f"({stats['pool_ai_correct']} AI-correct, {stats['pool_ai_wrong']} AI-wrong; AI-wrong share "
              f"{stats['pool_ai_wrong'] / max(stats['pool_size'], 1):.0%}).", "",
              f"Selected: {sum(r[3] == 'ai_correct' for r in main_rows)} AI-correct + {sum(r[3] == 'ai_wrong' for r in main_rows)} AI-wrong "
              f"main scenarios, {len(practice)} practice. Unfilled quota: {stats['unfilled_quota']}.", "",
              f"**G4 (CP-SAT = brute force on every scenario used): {'PASS' if g4 else 'FAIL'}**  ",
              f"**G5 (pool ≥ 14 correct and ≥ 6 wrong; quotas filled): {'PASS' if g5 else 'FAIL'}**  ",
-             f"**G9 (C3's 2,000-draw signal agrees with the 20,000-draw truth in ≥ 95% of main scenarios): {'PASS' if g9 else 'FAIL'}** ({c3_acc:.0%})", "",
-             "Ground truth (SPEC v3.0): each plan's expected total waiting under the calibrated M3 arrival distribution",
+             f"**G9 (C3's display signal agrees with the 20,000-draw truth in ≥ 95% of main scenarios): {'PASS' if g9 else 'FAIL'}** ({c3_acc:.0%})", "",
+             "Ground truth (SPEC v3.1): each plan's expected total waiting under the calibrated M3 arrival distribution",
              "(20,000 draws). The truth and the C3 display share that distribution by design.", "",
              "## Ideal-reader accuracy (reported after selection; never used for selection)", "",
              "Share of the 20 main scenarios a reader gets right by always following each display's best-plan signal:", "",
              f"- C1 (plan alone): always accept the AI → **{sum(r[3] == 'ai_correct' for r in main_rows) / max(len(main_rows), 1):.0%}**",
              f"- C3 (clash risk): choose the plan with lower expected waiting → **{c3_acc:.0%}**",
-             f"- Whole test-month pool ({len(pool)} planning hours, descriptive): always accept → **{pool_acc:.1%}**; C3 signal → "
+             f"- Whole scenario-window pool ({len(pool)} planning hours, descriptive): always accept → **{pool_acc:.1%}**; C3 signal → "
              f"**{pool_c3:.1%}**. The C3 signal flags {pool_flag_wrong} of {sum(r[1] == 'ai_wrong' for r in pool_right)} AI-wrong "
              f"plans and wrongly flags {pool_flag_good} of {sum(r[1] == 'ai_correct' for r in pool_right)} AI-correct plans.",
              "- C2 (arrival intervals) carries the same information as C3 in principle, but the reader must work out the",
@@ -112,7 +112,7 @@ if __name__ == "__main__":
              f"{actual_agree:.0%} of the 20 main scenarios.", "",
              "## Scenarios", "",
              "Times are hours of total waiting. *Point* = if ships arrive as predicted; *truth* = expected waiting, 20,000 draws;",
-             "*display* = the C3 estimate (2,000 draws); *actual* = replay with real AIS arrivals (descriptive only).", "",
+             f"*display* = the C3 estimate ({SC.N_SIM:,} draws, separate seed); *actual* = replay with real AIS arrivals (descriptive only).", "",
              "| ID | Type | Planning time (UTC) | Truth | AI point | Alt point | AI truth | Alt truth | AI display | Alt display | C3 signal right | AI actual | Alt actual |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in table:

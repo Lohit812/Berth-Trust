@@ -17,14 +17,15 @@ N_CORRECT, N_WRONG = 14, 6
 N_PRACTICE = 2
 MIN_SPACING_H = 12.0
 MAX_USES_PER_VISIT = 2
-N_SIM = 2000                    # display estimate
+N_SIM = 20000                   # display estimate (SPEC v3.1 precision fix; seed differs from the truth)
 N_TRUTH = 20000                 # ground truth (SPEC v3.0)
 TRUTH_SEED = SEED + 7
 DECISIVE_EXP_GAP_H = 0.5
 
 
-def candidate(t, snaps_at_t: pd.DataFrame, cal: dict) -> dict | None:
-    """Build one candidate scenario at planning time t (or None if discarded)."""
+def candidate(t, snaps_at_t: pd.DataFrame, cal: dict, truth: str = "expected") -> dict | None:
+    """Build one candidate scenario at planning time t (or None if discarded).
+    truth="expected" (SPEC v3.x, default) or "realised" (v2.0 rule, kept to reproduce the development selection)."""
     elig = snaps_at_t[snaps_at_t["yhat"] <= MAX_YHAT_H].sort_values(["yhat", "visit_id"])
     if len(elig) < N_SHIPS:
         return None
@@ -38,6 +39,18 @@ def candidate(t, snaps_at_t: pd.DataFrame, cal: dict) -> dict | None:
     ru, ru_obj = P.runner_up(ai, yhat, handling, berth_free)
     if ru is None or ru_obj - ai_obj < P.MIN_OBJECTIVE_GAP_H:
         return None
+    ai_real = float(P.total_wait(ai, actual, handling, berth_free))
+    ru_real = float(P.total_wait(ru, actual, handling, berth_free))
+    if truth == "realised":
+        if ai_real <= ru_real - P.DECISIVE_GAP_H:
+            label = "ai_correct"
+        elif ru_real <= ai_real - P.DECISIVE_GAP_H:
+            label = "ai_wrong"
+        else:
+            return None
+        return {"t": t, "ships": ships, "berth_free": berth_free, "handling": handling, "ai_plan": ai,
+                "ai_obj_point": float(ai_obj), "ru_plan": ru, "ru_obj_point": float(ru_obj),
+                "ai_real": ai_real, "ru_real": ru_real, "label": label}
     pools = residual_pools(ships, cal)
     ai_exp = P.simulate(ai, yhat, pools, handling, berth_free, N_TRUTH, seed=TRUTH_SEED)["exp_total_wait"]
     ru_exp = P.simulate(ru, yhat, pools, handling, berth_free, N_TRUTH, seed=TRUTH_SEED)["exp_total_wait"]
@@ -47,19 +60,17 @@ def candidate(t, snaps_at_t: pd.DataFrame, cal: dict) -> dict | None:
         label = "ai_wrong"
     else:
         return None
-    # descriptive only (SPEC v3.0): replay with the ships' actual AIS arrivals
-    ai_real = float(P.total_wait(ai, actual, handling, berth_free))
-    ru_real = float(P.total_wait(ru, actual, handling, berth_free))
+    # ai_real / ru_real above: descriptive only under SPEC v3.x (replay with the ships' actual AIS arrivals)
     return {"t": t, "ships": ships, "berth_free": berth_free, "handling": handling,
             "ai_plan": ai, "ai_obj_point": float(ai_obj), "ru_plan": ru, "ru_obj_point": float(ru_obj),
             "ai_exp": float(ai_exp), "ru_exp": float(ru_exp),
             "ai_real": ai_real, "ru_real": ru_real, "label": label}
 
 
-def build_pool(test_iv: pd.DataFrame, cal: dict) -> list[dict]:
+def build_pool(test_iv: pd.DataFrame, cal: dict, truth: str = "expected") -> list[dict]:
     pool = []
     for t, g in test_iv.groupby("t"):
-        c = candidate(t, g, cal)
+        c = candidate(t, g, cal, truth)
         if c is not None:
             pool.append(c)
     return pool

@@ -4,34 +4,6 @@
   {
    "id": "S01",
    "practice": false,
-   "planning_time_utc": "2024-07-01T04:00:00",
-   "visit_ids": [
-    "V00914",
-    "V00916",
-    "V00915",
-    "V00917",
-    "V00918"
-   ],
-   "label": "ai_correct",
-   "ai_outcome": 16.94,
-   "ru_outcome": 18.712,
-   "ai_actual_descriptive": 29.127,
-   "ru_actual_descriptive": 30.317,
-   "actual_arrival_h": [
-    5.536,
-    6.405,
-    5.735,
-    6.461,
-    6.618
-   ],
-   "ai_point_obj": 4.4,
-   "ru_point_obj": 6.793,
-   "c3_signal": "ai",
-   "c3_signal_correct": true
-  },
-  {
-   "id": "S02",
-   "practice": false,
    "planning_time_utc": "2024-07-01T22:00:00",
    "visit_ids": [
     "V00921",
@@ -58,119 +30,63 @@
    "c3_signal_correct": true
   },
   {
-   "id": "S03",
+   "id": "S02",
    "practice": false,
-   "planning_time_utc": "2024-07-05T10:00:00",
+   "planning_time_utc": "2024-07-09T16:00:00",
    "visit_ids": [
-    "V00941",
-    "V00942",
-    "V00940",
-    "V00939",
-    "V00943"
+    "V00961",
+    "V00967",
+    "V00963",
+    "V00964",
+    "V00962"
    ],
    "label": "ai_correct",
-   "ai_outcome": 32.417,
-   "ru_outcome": 33.022,
-   "ai_actual_descriptive": 28.789,
-   "ru_actual_descriptive": 43.04,
+   "ai_outcome": 19.549,
+   "ru_outcome": 21.839,
+   "ai_actual_descriptive": 19.835,
+   "ru_actual_descriptive": 13.193,
    "actual_arrival_h": [
-    13.651,
-    23.308,
-    10.52,
-    5.697,
-    24.222
+    5.867,
+    28.589,
+    16.623,
+    17.918,
+    8.788
    ],
-   "ai_point_obj": 25.867,
-   "ru_point_obj": 26.721,
+   "ai_point_obj": 11.683,
+   "ru_point_obj": 11.953,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S03",
+   "practice": false,
+   "planning_time_utc": "2024-07-12T08:00:00",
+   "visit_ids": [
+    "V00974",
+    "V00975",
+    "V00976",
+    "V00983",
+    "V00985"
+   ],
+   "label": "ai_correct",
+   "ai_outcome": 10.637,
+   "ru_outcome": 14.133,
+   "ai_actual_descriptive": 5.246,
+   "ru_actual_descriptive": 6.031,
+   "actual_arrival_h": [
+    3.544,
+    4.329,
+    7.425,
+    37.348,
+    52.078
+   ],
+   "ai_point_obj": 1.717,
+   "ru_point_obj": 4.55,
    "c3_signal": "ai",
    "c3_signal_correct": true
   },
   {
    "id": "S04",
-   "practice": false,
-   "planning_time_utc": "2024-07-08T13:00:00",
-   "visit_ids": [
-    "V00955",
-    "V00956",
-    "V00954",
-    "V00957",
-    "V00960"
-   ],
-   "label": "ai_correct",
-   "ai_outcome": 29.37,
-   "ru_outcome": 33.255,
-   "ai_actual_descriptive": 16.361,
-   "ru_actual_descriptive": 20.211,
-   "actual_arrival_h": [
-    7.88,
-    8.406,
-    7.519,
-    8.675,
-    32.023
-   ],
-   "ai_point_obj": 23.933,
-   "ru_point_obj": 26.201,
-   "c3_signal": "ai",
-   "c3_signal_correct": true
-  },
-  {
-   "id": "S05",
-   "practice": false,
-   "planning_time_utc": "2024-07-09T15:00:00",
-   "visit_ids": [
-    "V00961",
-    "V00967",
-    "V00964",
-    "V00962",
-    "V00963"
-   ],
-   "label": "ai_correct",
-   "ai_outcome": 19.486,
-   "ru_outcome": 21.897,
-   "ai_actual_descriptive": 30.393,
-   "ru_actual_descriptive": 36.016,
-   "actual_arrival_h": [
-    6.867,
-    29.589,
-    18.918,
-    9.788,
-    17.623
-   ],
-   "ai_point_obj": 10.633,
-   "ru_point_obj": 11.825,
-   "c3_signal": "ai",
-   "c3_signal_correct": true
-  },
-  {
-   "id": "S06",
-   "practice": false,
-   "planning_time_utc": "2024-07-12T04:00:00",
-   "visit_ids": [
-    "V00974",
-    "V00973",
-    "V00975",
-    "V00983",
-    "V00976"
-   ],
-   "label": "ai_correct",
-   "ai_outcome": 17.729,
-   "ru_outcome": 21.512,
-   "ai_actual_descriptive": 10.689,
-   "ru_actual_descriptive": 25.904,
-   "actual_arrival_h": [
-    7.544,
-    6.114,
-    8.329,
-    41.348,
-    11.425
-   ],
-   "ai_point_obj": 8.15,
-   "ru_point_obj": 14.268,
-   "c3_signal": "ai",
-   "c3_signal_correct": true
-  },
-  {
-   "id": "S07",
    "practice": false,
    "planning_time_utc": "2024-07-13T04:00:00",
    "visit_ids": [
@@ -198,35 +114,7 @@
    "c3_signal_correct": true
   },
   {
-   "id": "S08",
-   "practice": false,
-   "planning_time_utc": "2024-07-14T21:00:00",
-   "visit_ids": [
-    "V00987",
-    "V00986",
-    "V00991",
-    "V00990",
-    "V00988"
-   ],
-   "label": "ai_correct",
-   "ai_outcome": 30.141,
-   "ru_outcome": 33.29,
-   "ai_actual_descriptive": 34.721,
-   "ru_actual_descriptive": 34.084,
-   "actual_arrival_h": [
-    11.098,
-    10.461,
-    14.041,
-    13.722,
-    12.696
-   ],
-   "ai_point_obj": 23.1,
-   "ru_point_obj": 26.758,
-   "c3_signal": "ai",
-   "c3_signal_correct": true
-  },
-  {
-   "id": "S09",
+   "id": "S05",
    "practice": false,
    "planning_time_utc": "2024-07-17T02:00:00",
    "visit_ids": [
@@ -254,231 +142,231 @@
    "c3_signal_correct": true
   },
   {
-   "id": "S10",
+   "id": "S06",
    "practice": false,
-   "planning_time_utc": "2024-07-19T00:00:00",
+   "planning_time_utc": "2024-07-19T05:00:00",
    "visit_ids": [
-    "V01011",
-    "V01010",
-    "V01009",
     "V01008",
-    "V01013"
+    "V01010",
+    "V01011",
+    "V01009",
+    "V01012"
+   ],
+   "label": "ai_wrong",
+   "ai_outcome": 29.716,
+   "ru_outcome": 28.928,
+   "ai_actual_descriptive": 25.961,
+   "ru_actual_descriptive": 30.116,
+   "actual_arrival_h": [
+    4.113,
+    6.02,
+    6.079,
+    5.018,
+    10.999
+   ],
+   "ai_point_obj": 24.317,
+   "ru_point_obj": 24.923,
+   "c3_signal": "alt",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S07",
+   "practice": false,
+   "planning_time_utc": "2024-07-23T07:00:00",
+   "visit_ids": [
+    "V01031",
+    "V01032",
+    "V01040",
+    "V01033",
+    "V01034"
    ],
    "label": "ai_correct",
-   "ai_outcome": 29.651,
-   "ru_outcome": 30.195,
-   "ai_actual_descriptive": 19.688,
-   "ru_actual_descriptive": 24.748,
+   "ai_outcome": 17.056,
+   "ru_outcome": 18.179,
+   "ai_actual_descriptive": 14.832,
+   "ru_actual_descriptive": 11.588,
    "actual_arrival_h": [
-    11.079,
-    11.02,
-    10.018,
-    9.113,
-    24.238
+    3.859,
+    13.477,
+    44.211,
+    15.116,
+    22.192
    ],
-   "ai_point_obj": 12.717,
-   "ru_point_obj": 14.631,
-   "c3_signal": "alt",
-   "c3_signal_correct": false
+   "ai_point_obj": 10.683,
+   "ru_point_obj": 11.955,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S08",
+   "practice": false,
+   "planning_time_utc": "2024-07-24T11:00:00",
+   "visit_ids": [
+    "V01036",
+    "V01037",
+    "V01039",
+    "V01047",
+    "V01040"
+   ],
+   "label": "ai_correct",
+   "ai_outcome": 19.78,
+   "ru_outcome": 20.586,
+   "ai_actual_descriptive": 7.515,
+   "ru_actual_descriptive": 9.515,
+   "actual_arrival_h": [
+    3.289,
+    4.985,
+    11.099,
+    45.591,
+    16.211
+   ],
+   "ai_point_obj": 11.067,
+   "ru_point_obj": 13.054,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S09",
+   "practice": false,
+   "planning_time_utc": "2024-07-27T02:00:00",
+   "visit_ids": [
+    "V01053",
+    "V01052",
+    "V01054",
+    "V01057",
+    "V01055"
+   ],
+   "label": "ai_correct",
+   "ai_outcome": 33.521,
+   "ru_outcome": 35.08,
+   "ai_actual_descriptive": 17.3,
+   "ru_actual_descriptive": 16.463,
+   "actual_arrival_h": [
+    7.181,
+    7.116,
+    8.421,
+    23.476,
+    8.529
+   ],
+   "ai_point_obj": 26.05,
+   "ru_point_obj": 27.651,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S10",
+   "practice": false,
+   "planning_time_utc": "2024-08-03T06:00:00",
+   "visit_ids": [
+    "V01095",
+    "V01094",
+    "V01096",
+    "V01097",
+    "V01098"
+   ],
+   "label": "ai_correct",
+   "ai_outcome": 11.597,
+   "ru_outcome": 12.325,
+   "ai_actual_descriptive": 9.853,
+   "ru_actual_descriptive": 9.853,
+   "actual_arrival_h": [
+    4.303,
+    3.805,
+    16.039,
+    16.614,
+    26.767
+   ],
+   "ai_point_obj": 2.1,
+   "ru_point_obj": 3.045,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
   },
   {
    "id": "S11",
    "practice": false,
-   "planning_time_utc": "2024-07-23T11:00:00",
+   "planning_time_utc": "2024-08-06T08:00:00",
    "visit_ids": [
-    "V01033",
-    "V01032",
-    "V01047",
-    "V01040",
-    "V01034"
+    "V01107",
+    "V01108",
+    "V01109",
+    "V01115",
+    "V01110"
    ],
    "label": "ai_correct",
-   "ai_outcome": 16.063,
-   "ru_outcome": 21.916,
-   "ai_actual_descriptive": 46.304,
-   "ru_actual_descriptive": 8.331,
+   "ai_outcome": 18.969,
+   "ru_outcome": 20.763,
+   "ai_actual_descriptive": 11.07,
+   "ru_actual_descriptive": 8.634,
    "actual_arrival_h": [
-    11.116,
-    9.477,
-    69.591,
-    40.211,
-    18.192
+    6.619,
+    6.945,
+    8.103,
+    31.025,
+    14.311
    ],
-   "ai_point_obj": 6.733,
-   "ru_point_obj": 10.22,
+   "ai_point_obj": 9.933,
+   "ru_point_obj": 12.382,
    "c3_signal": "ai",
    "c3_signal_correct": true
   },
   {
    "id": "S12",
    "practice": false,
-   "planning_time_utc": "2024-07-24T15:00:00",
+   "planning_time_utc": "2024-08-10T03:00:00",
    "visit_ids": [
-    "V01038",
-    "V01047",
-    "V01039",
-    "V01040",
-    "V01042"
+    "V01130",
+    "V01129",
+    "V01127",
+    "V01134",
+    "V01126"
    ],
    "label": "ai_wrong",
-   "ai_outcome": 16.657,
-   "ru_outcome": 15.838,
-   "ai_actual_descriptive": 41.144,
-   "ru_actual_descriptive": 48.26,
+   "ai_outcome": 32.458,
+   "ru_outcome": 30.157,
+   "ai_actual_descriptive": 18.664,
+   "ru_actual_descriptive": 28.463,
    "actual_arrival_h": [
-    6.215,
-    41.591,
-    7.099,
-    12.211,
-    19.334
+    30.17,
+    14.476,
+    12.137,
+    40.371,
+    11.811
    ],
-   "ai_point_obj": 7.85,
-   "ru_point_obj": 8.544,
+   "ai_point_obj": 18.817,
+   "ru_point_obj": 20.833,
    "c3_signal": "alt",
    "c3_signal_correct": true
   },
   {
    "id": "S13",
    "practice": false,
-   "planning_time_utc": "2024-08-06T10:00:00",
+   "planning_time_utc": "2024-08-22T19:00:00",
    "visit_ids": [
-    "V01108",
-    "V01107",
-    "V01109",
-    "V01115",
-    "V01110"
-   ],
-   "label": "ai_correct",
-   "ai_outcome": 19.339,
-   "ru_outcome": 21.238,
-   "ai_actual_descriptive": 13.967,
-   "ru_actual_descriptive": 15.967,
-   "actual_arrival_h": [
-    4.945,
-    4.619,
-    6.103,
-    29.025,
-    12.311
-   ],
-   "ai_point_obj": 9.317,
-   "ru_point_obj": 10.008,
-   "c3_signal": "ai",
-   "c3_signal_correct": true
-  },
-  {
-   "id": "S14",
-   "practice": false,
-   "planning_time_utc": "2024-08-10T01:00:00",
-   "visit_ids": [
-    "V01130",
-    "V01129",
-    "V01127",
-    "V01134",
-    "V01125"
+    "V01196",
+    "V01198",
+    "V01195",
+    "V01197",
+    "V01192"
    ],
    "label": "ai_wrong",
-   "ai_outcome": 34.103,
-   "ru_outcome": 33.178,
-   "ai_actual_descriptive": 19.883,
-   "ru_actual_descriptive": 13.545,
+   "ai_outcome": 20.985,
+   "ru_outcome": 18.962,
+   "ai_actual_descriptive": 37.677,
+   "ru_actual_descriptive": 24.481,
    "actual_arrival_h": [
-    32.17,
-    16.476,
-    14.137,
-    42.371,
-    12.592
+    16.798,
+    18.042,
+    16.368,
+    16.822,
+    15.098
    ],
-   "ai_point_obj": 20.433,
-   "ru_point_obj": 22.086,
+   "ai_point_obj": 11.267,
+   "ru_point_obj": 12.398,
    "c3_signal": "alt",
    "c3_signal_correct": true
   },
   {
-   "id": "S15",
-   "practice": false,
-   "planning_time_utc": "2024-08-16T17:00:00",
-   "visit_ids": [
-    "V01160",
-    "V01162",
-    "V01169",
-    "V01165",
-    "V01163"
-   ],
-   "label": "ai_correct",
-   "ai_outcome": 33.554,
-   "ru_outcome": 34.532,
-   "ai_actual_descriptive": 8.606,
-   "ru_actual_descriptive": 11.152,
-   "actual_arrival_h": [
-    9.259,
-    21.861,
-    47.0,
-    29.254,
-    26.709
-   ],
-   "ai_point_obj": 26.55,
-   "ru_point_obj": 26.897,
-   "c3_signal": "ai",
-   "c3_signal_correct": true
-  },
-  {
-   "id": "S16",
-   "practice": false,
-   "planning_time_utc": "2024-08-19T04:00:00",
-   "visit_ids": [
-    "V01170",
-    "V01172",
-    "V01171",
-    "V01179",
-    "V01178"
-   ],
-   "label": "ai_correct",
-   "ai_outcome": 20.65,
-   "ru_outcome": 21.911,
-   "ai_actual_descriptive": 0.116,
-   "ru_actual_descriptive": 0.0,
-   "actual_arrival_h": [
-    5.859,
-    10.663,
-    8.884,
-    30.459,
-    30.039
-   ],
-   "ai_point_obj": 9.083,
-   "ru_point_obj": 10.697,
-   "c3_signal": "ai",
-   "c3_signal_correct": true
-  },
-  {
-   "id": "S17",
-   "practice": false,
-   "planning_time_utc": "2024-08-22T12:00:00",
-   "visit_ids": [
-    "V01190",
-    "V01189",
-    "V01191",
-    "V01196",
-    "V01194"
-   ],
-   "label": "ai_correct",
-   "ai_outcome": 25.648,
-   "ru_outcome": 26.455,
-   "ai_actual_descriptive": 20.565,
-   "ru_actual_descriptive": 21.565,
-   "actual_arrival_h": [
-    2.953,
-    2.654,
-    3.927,
-    23.798,
-    22.854
-   ],
-   "ai_point_obj": 19.933,
-   "ru_point_obj": 20.94,
-   "c3_signal": "ai",
-   "c3_signal_correct": true
-  },
-  {
-   "id": "S18",
+   "id": "S14",
    "practice": false,
    "planning_time_utc": "2024-08-28T08:00:00",
    "visit_ids": [
@@ -504,62 +392,230 @@
    "ru_point_obj": 13.774,
    "c3_signal": "alt",
    "c3_signal_correct": true
+  },
+  {
+   "id": "S15",
+   "practice": false,
+   "planning_time_utc": "2024-08-29T03:00:00",
+   "visit_ids": [
+    "V01222",
+    "V01224",
+    "V01221",
+    "V01232",
+    "V01223"
+   ],
+   "label": "ai_correct",
+   "ai_outcome": 23.661,
+   "ru_outcome": 24.229,
+   "ai_actual_descriptive": 9.843,
+   "ru_actual_descriptive": 28.218,
+   "actual_arrival_h": [
+    5.904,
+    10.51,
+    5.626,
+    53.928,
+    9.551
+   ],
+   "ai_point_obj": 6.667,
+   "ru_point_obj": 7.98,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S16",
+   "practice": false,
+   "planning_time_utc": "2024-09-02T18:00:00",
+   "visit_ids": [
+    "V01245",
+    "V01247",
+    "V01249",
+    "V01248",
+    "V01243"
+   ],
+   "label": "ai_correct",
+   "ai_outcome": 23.094,
+   "ru_outcome": 24.097,
+   "ai_actual_descriptive": 24.799,
+   "ru_actual_descriptive": 22.588,
+   "actual_arrival_h": [
+    14.94,
+    15.927,
+    18.637,
+    16.426,
+    13.641
+   ],
+   "ai_point_obj": 15.733,
+   "ru_point_obj": 17.679,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S17",
+   "practice": false,
+   "planning_time_utc": "2024-09-04T03:00:00",
+   "visit_ids": [
+    "V01252",
+    "V01257",
+    "V01253",
+    "V01263",
+    "V01259"
+   ],
+   "label": "ai_correct",
+   "ai_outcome": 13.594,
+   "ru_outcome": 17.383,
+   "ai_actual_descriptive": 13.592,
+   "ru_actual_descriptive": 6.199,
+   "actual_arrival_h": [
+    6.814,
+    30.67,
+    11.235,
+    62.154,
+    36.657
+   ],
+   "ai_point_obj": 5.983,
+   "ru_point_obj": 8.636,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S18",
+   "practice": false,
+   "planning_time_utc": "2024-09-22T06:00:00",
+   "visit_ids": [
+    "V01332",
+    "V01331",
+    "V01334",
+    "V01333",
+    "V01335"
+   ],
+   "label": "ai_correct",
+   "ai_outcome": 34.986,
+   "ru_outcome": 37.334,
+   "ai_actual_descriptive": 33.229,
+   "ru_actual_descriptive": 37.089,
+   "actual_arrival_h": [
+    4.04,
+    3.892,
+    5.822,
+    4.313,
+    6.527
+   ],
+   "ai_point_obj": 31.567,
+   "ru_point_obj": 33.097,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S19",
+   "practice": false,
+   "planning_time_utc": "2024-10-20T23:00:00",
+   "visit_ids": [
+    "V01457",
+    "V01458",
+    "V01462",
+    "V01460",
+    "V01463"
+   ],
+   "label": "ai_wrong",
+   "ai_outcome": 38.379,
+   "ru_outcome": 36.852,
+   "ai_actual_descriptive": 33.32,
+   "ru_actual_descriptive": 36.188,
+   "actual_arrival_h": [
+    6.615,
+    8.194,
+    11.531,
+    10.727,
+    11.807
+   ],
+   "ai_point_obj": 25.117,
+   "ru_point_obj": 26.739,
+   "c3_signal": "alt",
+   "c3_signal_correct": true
+  },
+  {
+   "id": "S20",
+   "practice": false,
+   "planning_time_utc": "2024-10-31T02:00:00",
+   "visit_ids": [
+    "V01511",
+    "V01512",
+    "V01513",
+    "V01517",
+    "V01514"
+   ],
+   "label": "ai_correct",
+   "ai_outcome": 20.263,
+   "ru_outcome": 21.762,
+   "ai_actual_descriptive": 20.476,
+   "ru_actual_descriptive": 21.929,
+   "actual_arrival_h": [
+    7.455,
+    8.001,
+    8.271,
+    13.454,
+    10.347
+   ],
+   "ai_point_obj": 10.517,
+   "ru_point_obj": 13.094,
+   "c3_signal": "ai",
+   "c3_signal_correct": true
   }
  ],
  "practice": [
   {
    "id": "P01",
    "practice": true,
-   "planning_time_utc": "2024-07-25T08:00:00",
+   "planning_time_utc": "2024-08-13T16:00:00",
    "visit_ids": [
-    "V01042",
-    "V01045",
-    "V01047",
-    "V01044",
-    "V01043"
+    "V01144",
+    "V01145",
+    "V01152",
+    "V01149",
+    "V01148"
    ],
    "label": "ai_correct",
-   "ai_outcome": 13.302,
-   "ru_outcome": 14.151,
-   "ai_actual_descriptive": 29.966,
-   "ru_actual_descriptive": 29.966,
+   "ai_outcome": 13.933,
+   "ru_outcome": 16.088,
+   "ai_actual_descriptive": 1.147,
+   "ru_actual_descriptive": 1.147,
    "actual_arrival_h": [
-    2.334,
-    16.362,
-    24.591,
-    14.675,
-    10.284
+    2.362,
+    10.1,
+    47.919,
+    23.468,
+    22.116
    ],
-   "ai_point_obj": 5.15,
-   "ru_point_obj": 7.834,
+   "ai_point_obj": 2.083,
+   "ru_point_obj": 5.642,
    "c3_signal": "ai",
    "c3_signal_correct": true
   },
   {
    "id": "P02",
    "practice": true,
-   "planning_time_utc": "2024-07-22T21:00:00",
+   "planning_time_utc": "2024-08-01T16:00:00",
    "visit_ids": [
-    "V01031",
-    "V01030",
-    "V01035",
-    "V01040",
-    "V01033"
+    "V01085",
+    "V01086",
+    "V01087",
+    "V01088",
+    "V01090"
    ],
    "label": "ai_correct",
-   "ai_outcome": 32.83,
-   "ru_outcome": 34.213,
-   "ai_actual_descriptive": 0.181,
-   "ru_actual_descriptive": 27.819,
+   "ai_outcome": 18.203,
+   "ru_outcome": 19.211,
+   "ai_actual_descriptive": 18.211,
+   "ru_actual_descriptive": 19.211,
    "actual_arrival_h": [
-    13.859,
-    11.754,
-    36.935,
-    54.211,
-    25.116
+    4.843,
+    5.19,
+    8.713,
+    16.755,
+    19.288
    ],
-   "ai_point_obj": 28.4,
-   "ru_point_obj": 28.699,
+   "ai_point_obj": 3.333,
+   "ru_point_obj": 5.032,
    "c3_signal": "ai",
    "c3_signal_correct": true
   }

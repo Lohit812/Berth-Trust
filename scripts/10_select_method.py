@@ -31,12 +31,14 @@ if __name__ == "__main__":
         cal = M.calibrate(meth, model, q_lo, q_hi, ca)
         iv = M.intervals(model, q_lo, q_hi, cal, ev).merge(ev[["visit_id", "t", "length_m"]], on=["visit_id", "t"])
         g2 = M.g2_check(iv)
-        pool = SC.build_pool(iv, cal)
+        pool = SC.build_pool(iv, cal, truth="realised")   # the v2.0 rule this selection was frozen under
         right = []
+        n_sim, SC.N_SIM = SC.N_SIM, 2000                      # v2.0 display draws
         for c in pool:
             sims = SC.displays(c, cal)
             signal = "ai_correct" if sims["ai"]["exp_total_wait"] <= sims["ru"]["exp_total_wait"] else "ai_wrong"
             right.append(signal == c["label"])
+        SC.N_SIM = n_sim
         pools[meth] = [str(c["t"]) for c in pool]
         rows.append({"method": meth, "coverage": g2["overall"], **{f"cov_{k}": v for k, v in g2["per_bin"].items()},
                      "mean_width_h": g2["mean_width"], "g2_pass": g2["pass"], "pool_n": len(pool),
