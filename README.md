@@ -34,7 +34,7 @@ shows each spec version committed before the data it governs was processed.
 | G6 app | **Pass**: scripted run of all three conditions; plans identical across conditions; complete CSV |
 | G7 analysis | **Pass**: recovers simulated AAR/AOR within 0.01 of the truth (tolerance 0.03) |
 | G9 display–truth consistency | **Pass**: the C3 signal agrees with the truth in 20 of 20 scenarios |
-| G8 human pilot | **Not run**: needs 5 real people (your step) |
+| G8 human pilot | **Not run**: needs 5 real people (your step). A *simulated* five-persona walkthrough led to wording-only fixes (SPEC v3.2, `reports/walkthrough_simulated.md`) |
 
 ## What the displays can and cannot tell people
 
@@ -75,10 +75,13 @@ make test        # unit tests, leakage test, app run (G6), analysis validation (
 4. Bonuses: join each CSV to `analysis/answer_key.json`. A scenario earns the bonus when the chosen plan has the
    lower expected waiting (`ai_outcome` vs `ru_outcome`).
 
-Before the first participant:
-- file `prereg/preregistration.md`;
-- check ethics requirements for your venue;
-- run 5 people as gate G8 and change wording only.
+Before the first participant, follow `prereg/filing_guide.md` in order:
+1. Get ethics review (`prereg/ethics_plan.md`) and fill `experiment/config.json` (your email and the ethics
+   line).
+2. Run the five-person check G8.
+3. Publish the repository.
+4. File `prereg/preregistration.md`.
+5. Launch.
 
 ## Not claimed
 

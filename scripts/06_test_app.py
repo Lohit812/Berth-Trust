@@ -44,7 +44,7 @@ def run_condition(browser, c):
         if k == 1 + n_practice:
             page.screenshot(path=os.path.join(SHOTS, f"condition{c}_trial.png"), full_page=True)
         body = page.inner_text("main")
-        planned = re.findall(r"Planned waiting if every ship arrives as predicted: ([\d.]+) h", body)
+        planned = re.findall(r"Planned waiting \(only if every ship arrives exactly as predicted\): ([\d.]+) h", body)
         assert len(planned) == 2, "both plans must show planned waiting"
         has_range = "Arrival range" in body
         has_expected = "Expected total waiting" in body

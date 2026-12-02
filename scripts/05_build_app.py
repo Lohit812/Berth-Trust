@@ -24,6 +24,12 @@ if __name__ == "__main__":
     if leaked:
         raise SystemExit(f"refusing to build: answer-key fields in public data: {sorted(leaked)}")
     tpl = open(os.path.join(ROOT, "experiment", "template.html")).read()
+    cfg = json.load(open(os.path.join(ROOT, "experiment", "config.json")))
+    for k in ("researcher", "contact", "ethics"):
+        tpl = tpl.replace(f"__{k.upper()}__", cfg[k])
+    unfilled = [k for k, v in cfg.items() if v.startswith("[")]
+    if unfilled:
+        print(f"WARNING: experiment/config.json still has placeholders {unfilled}; fill them before any participant sees the page")
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     open(os.path.join(ROOT, "experiment", "index.html"), "w").write(tpl.replace("__SCENARIOS__", payload))
     print(f"wrote experiment/index.html with {len(data['scenarios'])} scenarios")

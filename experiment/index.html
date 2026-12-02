@@ -73,7 +73,7 @@ const app = document.getElementById("app");
 const COND_TEXT = {
   1: "Each ship's arrival is shown as the system's <b>predicted arrival time</b>.",
   2: "Each ship's arrival is shown as the system's <b>predicted arrival time</b>, with a <b>range</b>: in past data, 8 in 10 ships arrived within that range.",
-  3: "Each ship's arrival is shown as the system's <b>predicted arrival time</b>. For each plan you also see the <b>chance that each ship waits more than 1 hour</b>, and the plan's <b>expected total waiting</b> with a range that covers 8 in 10 simulated outcomes. These figures come from simulating many possible arrival times based on how accurate past predictions were.",
+  3: "Each ship's arrival is shown as the system's <b>predicted arrival time</b>. For each plan you also see the <b>chance that each ship waits more than 1 hour for its berth</b>, and the plan's <b>expected total waiting</b> with a range that covers 8 in 10 simulated outcomes. These figures come from replaying the plan with arrival times that vary as much as real ships' do.",
 };
 
 function screen(html) { app.innerHTML = html; window.scrollTo(0, 0); }
@@ -81,10 +81,11 @@ function screen(html) { app.innerHTML = html; window.scrollTo(0, 0); }
 function welcome() {
   screen(`<h1>Berth planning study</h1>
   <div class="card">
-    <p>You will act as a planner at a container terminal with three berths. In each of ${main.length + practice.length} short scenarios, five ships are on their way and you choose which of two berth plans the terminal will follow.</p>
+    <p>This study is run by Lohit Arun Saravanan ([YOUR EMAIL]). It asks how people use an AI planner's advice when ship arrival times are uncertain.</p>
+    <p>You will act as a planner at a container terminal with three berths. In ${main.length} scenarios (plus ${practice.length} practice ones), five ships are on their way and you choose which of two berth plans the terminal will follow.</p>
     <p>The ships, their arrival predictions and how uncertain those predictions are all come from <b>real ship-tracking data</b> from the Port of New York and New Jersey (2024). The terminal itself is simplified: three berths and fixed handling times.</p>
-    <p>The study takes about 25 minutes. No personal information is collected. Your answers are saved in a file that you download at the end${params.get("sink") ? " and are also sent to the researcher" : ""}.</p>
-    <p class="muted">Participation is voluntary; you can stop at any time by closing this page, and nothing is saved unless you finish.</p>
+    <p>The study takes about 25–40 minutes; take the time you need. No personal information is collected: only your choices, how sure you were, how long you took, and four short questions at the end. Your answers are saved in a file that you download at the end${params.get("sink") ? " and are also sent to the researcher" : ""}. Anonymous answers may be shared in research papers and public data files.</p>
+    <p class="muted">Participation is voluntary; you can stop at any time by closing this page, and nothing is saved unless you finish. [ETHICS LINE: e.g. 'This study was reviewed by <committee>, approval <number>.'] Questions: [YOUR EMAIL].</p>
     <label><input type="checkbox" id="consent"> I am 18 or older, I have read the above and I agree to take part.</label>
     <p><button id="go" disabled>Start</button></p>
   </div>`);
@@ -100,10 +101,11 @@ function instructions() {
       <li>The terminal has <b>three berths</b>. A berth may still be busy with an earlier ship for a few hours.</li>
       <li>Each ship needs a fixed time at the berth (12, 16 or 20 hours, by ship size).</li>
       <li>A plan says which berth each ship uses and in what order. <b>Once you commit, the plan is followed exactly</b>: ships are not moved later.</li>
+      <li>Ships are served <b>in the planned order</b> on each berth, even if a later ship happens to arrive first.</li>
       <li>If a ship arrives while its berth is still busy, it <b>waits</b>. If it arrives late, the berth stands idle and every ship behind it on that berth is pushed back.</li>
       <li>${COND_TEXT[S.condition]}</li>
       <li>An <b>AI planner</b> recommends one of the two plans. The other plan is the best alternative it found. You decide which plan to commit to.</li>
-      <li>Ships rarely arrive exactly when predicted. Each plan is judged by its <b>total waiting averaged over many possible arrival times</b>, generated from how accurate past predictions were.</li>
+      <li>Ships rarely arrive exactly when predicted. To judge a plan, we replay it thousands of times with arrival times that vary as much as real ships' do, and take its <b>average total waiting</b>.</li>
       <li>Your goal: choose the plan with <b>less waiting on average</b>. ${params.get("bonus") ? esc(params.get("bonus")) : "You earn a bonus for each scenario where your chosen plan has less waiting on average."}</li>
       <li>You will not see the outcomes during the study.</li>
     </ul>
@@ -117,7 +119,7 @@ function comprehension() {
   const Q = [
     ["If a ship arrives while its berth is still busy, what happens?", ["It is moved to a free berth", "It waits until the berth is free", "It skips the port"], 1],
     ["After you commit to a plan, can ships be moved to other berths?", ["Yes, whenever needed", "No, the plan is followed as written"], 1],
-    ["Which plan should you choose?", ["The one the AI recommends", "The one with less waiting on average over the possible arrival times", "The one with fewer ships on berth 1"], 1],
+    ["Which plan should you choose?", ["The one the AI recommends", "The one with less waiting on average", "The one that uses berth 1 the most"], 1],
   ];
   screen(`<h1>Quick check</h1><div class="card">${Q.map((q, i) => `<p><b>${i + 1}. ${q[0]}</b><br>${q[1].map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${o}</label><br>`).join("")}</p>`).join("")}
   <p id="msg"></p><button id="go">Check answers</button></div>`);
@@ -145,7 +147,7 @@ function gantt(sc, planKey, tMax) {
   plan.berths.forEach((seq, k) => {
     const y0 = top + k * rowH;
     g += `<text x="8" y="${y0 + 30}" font-size="13" fill="#1d2433">Berth ${k + 1}</text>`;
-    if (sc.berth_free[k] > 0) g += `<rect x="${x(0)}" y="${y0 + 14}" width="${x(sc.berth_free[k]) - x(0)}" height="24" fill="var(--busy)"/><text x="${x(0) + 4}" y="${y0 + 30}" font-size="10" fill="#3a4150">busy</text>`;
+    if (sc.berth_free[k] > 0) g += `<rect x="${x(0)}" y="${y0 + 14}" width="${x(sc.berth_free[k]) - x(0)}" height="24" fill="var(--busy)"/>${x(sc.berth_free[k]) - x(0) >= 28 ? `<text x="${x(0) + 4}" y="${y0 + 30}" font-size="10" fill="#3a4150">busy</text>` : ""}`;
     seq.forEach((i, j) => {
       const sh = sc.ships[i], st = plan.starts[i], fin = st + sh.handling_h, yb = y0 + 14;
       const ym = yb - 5 - 6 * (j % 2);                     // stagger markers of consecutive ships on one berth
@@ -175,9 +177,9 @@ function trial() {
   const nMain = queue.filter((q) => !q.practice).length, done = queue.slice(0, qi).filter((q) => !q.practice).length;
   const shipRows = sc.ships.map((sh) => `<tr><td>${esc(sh.name)}</td><td>${Math.round(sh.length_m)} m</td><td>${sh.handling_h} h</td><td>in ${fmt(sh.yhat)} h</td>${S.condition === 2 ? `<td>${fmt(sh.lo)}–${fmt(sh.hi)} h</td>` : ""}</tr>`).join("");
   const planCard = (k) => `<div class="card"><h2>Plan ${label[k]}</h2>${gantt(sc, k, tMax)}
-    <p class="stat">Planned waiting if every ship arrives as predicted: <b>${fmt(sc.plans[k].planned_wait)} h</b></p>
+    <p class="stat">Planned waiting (only if every ship arrives exactly as predicted): <b>${fmt(sc.plans[k].planned_wait)} h</b></p>
     ${S.condition === 3 ? `<p class="stat">Expected total waiting: <b>${fmt(sc.c3[k].exp_total_wait)} h</b> (8 in 10 outcomes: ${fmt(sc.c3[k].total_wait_p10)}–${fmt(sc.c3[k].total_wait_p90)} h)</p>` : ""}</div>`;
-  const legend = `<div class="legend"><span>▼ predicted arrival</span>${S.condition === 2 ? "<span>├─┤ arrival range (8 in 10 ships arrive inside it)</span>" : ""}<span style="color:var(--wait)">- - - planned waiting</span><span>▇ ship at berth</span><span style="color:#8a909c">▇ berth busy with an earlier ship</span>${S.condition === 3 ? "<span>Ship 1 · 20% = 20% chance this ship waits more than 1 hour</span>" : ""}</div>`;
+  const legend = `<div class="legend"><span>▼ predicted arrival</span>${S.condition === 2 ? "<span>├─┤ arrival range (8 in 10 ships arrive inside it)</span>" : ""}<span style="color:var(--wait)">- - - planned waiting</span><span>▇ ship at berth</span><span style="color:#8a909c">▇ berth busy with an earlier ship</span>${S.condition === 3 ? "<span>Ship 1 · 20% = 20% chance this ship waits more than 1 hour for its berth</span>" : ""}</div>`;
   const conf = ic
     ? `<p><b>How confident are you in your choice?</b> <span class="muted">(Attention check: for this question, please select 2.)</span></p>`
     : `<p><b>How confident are you in your choice?</b> <span class="muted">1 = not at all, 7 = completely</span></p>`;
@@ -254,7 +256,7 @@ function finish() {
   const sink = params.get("sink");
   if (sink) { try { fetch(sink, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: csv }); } catch (e) { /* the download below is the record */ } }
   screen(`<h1>Thank you</h1><div class="card">
-    <p>Please download your answers and send the file to the researcher as instructed.</p>
+    <p>Please download your answers and email the file to <b>[YOUR EMAIL]</b>, or upload it where your study link told you to.</p>
     <p><a href="${url}" download="${name}"><button>Download my answers</button></a></p>
     ${params.get("cc") ? `<p>Your completion code: <b>${esc(params.get("cc"))}</b></p>` : ""}
     <p class="muted">Session ${S.session}</p></div>`);
