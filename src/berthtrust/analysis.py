@@ -14,7 +14,7 @@ import pandas as pd
 N_BOOT = 10_000
 SEED = 20261203
 CONTRASTS = [(2, 1), (3, 1), (3, 2)]
-MEASURES = ["AAR", "AOR", "accuracy", "realised_wait_h", "agreement", "confidence"]
+MEASURES = ["AAR", "AOR", "accuracy", "outcome_wait_h", "agreement", "confidence"]
 
 
 def load_trials(folder: str) -> pd.DataFrame:
@@ -26,7 +26,7 @@ def load_trials(folder: str) -> pd.DataFrame:
 
 def load_key(path: str) -> pd.DataFrame:
     key = json.load(open(path))
-    return pd.DataFrame(key["scenarios"])[["id", "label", "ai_real", "ru_real"]].rename(columns={"id": "scenario_id"})
+    return pd.DataFrame(key["scenarios"])[["id", "label", "ai_outcome", "ru_outcome"]].rename(columns={"id": "scenario_id"})
 
 
 def _bool(s: pd.Series) -> pd.Series:
@@ -51,7 +51,7 @@ def prepare(trials: pd.DataFrame, key: pd.DataFrame, n_main: int) -> tuple[pd.Da
     keep = per.index[per["included"]]
     main = main[main["session"].isin(keep)].copy()
     main["correct"] = np.where(main["label"] == "ai_correct", main["followed_ai"], ~main["followed_ai"])
-    main["realised_wait_h"] = np.where(main["followed_ai"], main["ai_real"], main["ru_real"])
+    main["outcome_wait_h"] = np.where(main["followed_ai"], main["ai_outcome"], main["ru_outcome"])   # expected waiting (SPEC v3.0)
     main["confidence"] = pd.to_numeric(main["confidence"], errors="coerce")
     return main, per.reset_index()
 
@@ -62,7 +62,7 @@ def per_participant(main: pd.DataFrame) -> pd.DataFrame:
         "AAR": g.apply(lambda d: d.loc[d["label"] == "ai_correct", "followed_ai"].mean(), include_groups=False),
         "AOR": g.apply(lambda d: (~d.loc[d["label"] == "ai_wrong", "followed_ai"]).mean(), include_groups=False),
         "accuracy": g["correct"].mean(),
-        "realised_wait_h": g["realised_wait_h"].mean(),
+        "outcome_wait_h": g["outcome_wait_h"].mean(),
         "agreement": g["followed_ai"].mean(),
         "confidence": g["confidence"].mean(),
         "median_rt_s": g["rt_total_ms"].median() / 1000.0,

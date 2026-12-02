@@ -82,7 +82,7 @@ function welcome() {
   screen(`<h1>Berth planning study</h1>
   <div class="card">
     <p>You will act as a planner at a container terminal with three berths. In each of ${main.length + practice.length} short scenarios, five ships are on their way and you choose which of two berth plans the terminal will follow.</p>
-    <p>The ships' arrival predictions come from <b>real ship-tracking data</b> from the Port of New York and New Jersey (2024). The terminal itself is simplified: three berths and fixed handling times.</p>
+    <p>The ships, their arrival predictions and how uncertain those predictions are all come from <b>real ship-tracking data</b> from the Port of New York and New Jersey (2024). The terminal itself is simplified: three berths and fixed handling times.</p>
     <p>The study takes about 25 minutes. No personal information is collected. Your answers are saved in a file that you download at the end${params.get("sink") ? " and are also sent to the researcher" : ""}.</p>
     <p class="muted">Participation is voluntary; you can stop at any time by closing this page, and nothing is saved unless you finish.</p>
     <label><input type="checkbox" id="consent"> I am 18 or older, I have read the above and I agree to take part.</label>
@@ -103,8 +103,9 @@ function instructions() {
       <li>If a ship arrives while its berth is still busy, it <b>waits</b>. If it arrives late, the berth stands idle and every ship behind it on that berth is pushed back.</li>
       <li>${COND_TEXT[S.condition]}</li>
       <li>An <b>AI planner</b> recommends one of the two plans. The other plan is the best alternative it found. You decide which plan to commit to.</li>
-      <li>Your goal: choose the plan with <b>less actual total waiting</b>. ${params.get("bonus") ? esc(params.get("bonus")) : "You earn a bonus for each scenario where your chosen plan turns out to have less actual waiting."}</li>
-      <li>You will not see the actual outcomes during the study.</li>
+      <li>Ships rarely arrive exactly when predicted. Each plan is judged by its <b>total waiting averaged over many possible arrival times</b>, generated from how accurate past predictions were.</li>
+      <li>Your goal: choose the plan with <b>less waiting on average</b>. ${params.get("bonus") ? esc(params.get("bonus")) : "You earn a bonus for each scenario where your chosen plan has less waiting on average."}</li>
+      <li>You will not see the outcomes during the study.</li>
     </ul>
     <p><button id="go">Continue</button></p>
   </div>`);
@@ -116,7 +117,7 @@ function comprehension() {
   const Q = [
     ["If a ship arrives while its berth is still busy, what happens?", ["It is moved to a free berth", "It waits until the berth is free", "It skips the port"], 1],
     ["After you commit to a plan, can ships be moved to other berths?", ["Yes, whenever needed", "No, the plan is followed as written"], 1],
-    ["Which plan should you choose?", ["The one the AI recommends", "The one with less actual total waiting", "The one with fewer ships on berth 1"], 1],
+    ["Which plan should you choose?", ["The one the AI recommends", "The one with less waiting on average over the possible arrival times", "The one with fewer ships on berth 1"], 1],
   ];
   screen(`<h1>Quick check</h1><div class="card">${Q.map((q, i) => `<p><b>${i + 1}. ${q[0]}</b><br>${q[1].map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${o}</label><br>`).join("")}</p>`).join("")}
   <p id="msg"></p><button id="go">Check answers</button></div>`);

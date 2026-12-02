@@ -17,7 +17,10 @@ N_CORRECT, N_WRONG = 14, 6
 N_PRACTICE = 2
 MIN_SPACING_H = 12.0
 MAX_USES_PER_VISIT = 2
-N_SIM = 2000
+N_SIM = 2000                    # display estimate
+N_TRUTH = 20000                 # ground truth (SPEC v3.0)
+TRUTH_SEED = SEED + 7
+DECISIVE_EXP_GAP_H = 0.5
 
 
 def candidate(t, snaps_at_t: pd.DataFrame, cal: dict) -> dict | None:
@@ -35,16 +38,21 @@ def candidate(t, snaps_at_t: pd.DataFrame, cal: dict) -> dict | None:
     ru, ru_obj = P.runner_up(ai, yhat, handling, berth_free)
     if ru is None or ru_obj - ai_obj < P.MIN_OBJECTIVE_GAP_H:
         return None
-    ai_real = float(P.total_wait(ai, actual, handling, berth_free))
-    ru_real = float(P.total_wait(ru, actual, handling, berth_free))
-    if ai_real <= ru_real - P.DECISIVE_GAP_H:
+    pools = residual_pools(ships, cal)
+    ai_exp = P.simulate(ai, yhat, pools, handling, berth_free, N_TRUTH, seed=TRUTH_SEED)["exp_total_wait"]
+    ru_exp = P.simulate(ru, yhat, pools, handling, berth_free, N_TRUTH, seed=TRUTH_SEED)["exp_total_wait"]
+    if ai_exp <= ru_exp - DECISIVE_EXP_GAP_H:
         label = "ai_correct"
-    elif ru_real <= ai_real - P.DECISIVE_GAP_H:
+    elif ru_exp <= ai_exp - DECISIVE_EXP_GAP_H:
         label = "ai_wrong"
     else:
         return None
+    # descriptive only (SPEC v3.0): replay with the ships' actual AIS arrivals
+    ai_real = float(P.total_wait(ai, actual, handling, berth_free))
+    ru_real = float(P.total_wait(ru, actual, handling, berth_free))
     return {"t": t, "ships": ships, "berth_free": berth_free, "handling": handling,
             "ai_plan": ai, "ai_obj_point": float(ai_obj), "ru_plan": ru, "ru_obj_point": float(ru_obj),
+            "ai_exp": float(ai_exp), "ru_exp": float(ru_exp),
             "ai_real": ai_real, "ru_real": ru_real, "label": label}
 
 

@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 from berthtrust import planner as P, scenarios as SC  # noqa: E402
 
 PROC = os.path.join(ROOT, "data", "processed")
-VERSION = "berthtrust-2.0"
+VERSION = "berthtrust-3.0"
 
 
 def plan_json(plan, c):
@@ -59,12 +59,14 @@ if __name__ == "__main__":
             truth_best = "ai" if c["label"] == "ai_correct" else "alt"
             key.append({"id": sid, "practice": kind == "practice", "planning_time_utc": c["t"].isoformat(),
                         "visit_ids": list(c["ships"]["visit_id"]), "label": c["label"],
-                        "ai_real": round(c["ai_real"], 3), "ru_real": round(c["ru_real"], 3),
+                        "ai_outcome": round(c["ai_exp"], 3), "ru_outcome": round(c["ru_exp"], 3),
+                        "ai_actual_descriptive": round(c["ai_real"], 3), "ru_actual_descriptive": round(c["ru_real"], 3),
                         "actual_arrival_h": [round(float(x), 3) for x in c["ships"]["y_hours"]],
                         "ai_point_obj": round(c["ai_obj_point"], 3), "ru_point_obj": round(c["ru_obj_point"], 3),
                         "c3_signal": ideal_c3, "c3_signal_correct": ideal_c3 == truth_best})
-            table.append((sid, kind, c["t"], c["label"], c["ai_obj_point"], c["ru_obj_point"], c["ai_real"], c["ru_real"],
-                          sims["ai"]["exp_total_wait"], sims["ru"]["exp_total_wait"], ideal_c3 == truth_best))
+            table.append((sid, kind, c["t"], c["label"], c["ai_obj_point"], c["ru_obj_point"], c["ai_exp"], c["ru_exp"],
+                          sims["ai"]["exp_total_wait"], sims["ru"]["exp_total_wait"], ideal_c3 == truth_best,
+                          c["ai_real"], c["ru_real"]))
 
     os.makedirs(os.path.join(ROOT, "analysis"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "experiment"), exist_ok=True)
@@ -84,6 +86,8 @@ if __name__ == "__main__":
     pool_flag_good = sum(r[1] == "ai_correct" and r[2] == "ai_wrong" for r in pool_right)
     main_rows = [r for r in table if r[1] == "main"]
     c3_acc = np.mean([r[10] for r in main_rows]) if main_rows else float("nan")
+    g9 = c3_acc >= 0.95
+    actual_agree = np.mean([(r[11] <= r[12]) == (r[3] == "ai_correct") for r in main_rows])
     lines = ["# Scenario report (B4, gates G4 and G5)", "",
              f"Candidate planning hours in the test months (Jul–Aug) that passed the discard rules: **{stats['pool_size']}** "
              f"({stats['pool_ai_correct']} AI-correct, {stats['pool_ai_wrong']} AI-wrong; AI-wrong share "
@@ -91,7 +95,10 @@ if __name__ == "__main__":
              f"Selected: {sum(r[3] == 'ai_correct' for r in main_rows)} AI-correct + {sum(r[3] == 'ai_wrong' for r in main_rows)} AI-wrong "
              f"main scenarios, {len(practice)} practice. Unfilled quota: {stats['unfilled_quota']}.", "",
              f"**G4 (CP-SAT = brute force on every scenario used): {'PASS' if g4 else 'FAIL'}**  ",
-             f"**G5 (pool ≥ 14 correct and ≥ 6 wrong; quotas filled): {'PASS' if g5 else 'FAIL'}**", "",
+             f"**G5 (pool ≥ 14 correct and ≥ 6 wrong; quotas filled): {'PASS' if g5 else 'FAIL'}**  ",
+             f"**G9 (C3's 2,000-draw signal agrees with the 20,000-draw truth in ≥ 95% of main scenarios): {'PASS' if g9 else 'FAIL'}** ({c3_acc:.0%})", "",
+             "Ground truth (SPEC v3.0): each plan's expected total waiting under the calibrated M3 arrival distribution",
+             "(20,000 draws). The truth and the C3 display share that distribution by design.", "",
              "## Ideal-reader accuracy (reported after selection; never used for selection)", "",
              "Share of the 20 main scenarios a reader gets right by always following each display's best-plan signal:", "",
              f"- C1 (plan alone): always accept the AI → **{sum(r[3] == 'ai_correct' for r in main_rows) / max(len(main_rows), 1):.0%}**",
@@ -101,14 +108,16 @@ if __name__ == "__main__":
              f"plans and wrongly flags {pool_flag_good} of {sum(r[1] == 'ai_correct' for r in pool_right)} AI-correct plans.",
              "- C2 (arrival intervals) carries the same information as C3 in principle, but the reader must work out the",
              "  consequences themselves, so its ceiling equals C3's and its practical value is the empirical question (RQ2).", "",
+             f"- Descriptive only: on the ships' *actual* arrivals, the truth label agrees with the better realised plan in "
+             f"{actual_agree:.0%} of the 20 main scenarios.", "",
              "## Scenarios", "",
-             "Times are hours of total waiting. *Point* = if ships arrive as predicted; *real* = replayed with actual arrivals;",
-             "*expected* = mean over 2,000 simulated outcomes (the C3 display).", "",
-             "| ID | Type | Planning time (UTC) | Truth | AI point | Alt point | AI real | Alt real | AI expected | Alt expected | C3 signal right |",
-             "|---|---|---|---|---|---|---|---|---|---|---|"]
+             "Times are hours of total waiting. *Point* = if ships arrive as predicted; *truth* = expected waiting, 20,000 draws;",
+             "*display* = the C3 estimate (2,000 draws); *actual* = replay with real AIS arrivals (descriptive only).", "",
+             "| ID | Type | Planning time (UTC) | Truth | AI point | Alt point | AI truth | Alt truth | AI display | Alt display | C3 signal right | AI actual | Alt actual |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in table:
-        lines.append(f"| {r[0]} | {r[1]} | {r[2]:%Y-%m-%d %H:%M} | {r[3]} | {r[4]:.1f} | {r[5]:.1f} | {r[6]:.1f} | {r[7]:.1f} | "
-                     f"{r[8]:.1f} | {r[9]:.1f} | {'yes' if r[10] else 'no'} |")
+        lines.append(f"| {r[0]} | {r[1]} | {r[2]:%Y-%m-%d %H:%M} | {r[3]} | {r[4]:.1f} | {r[5]:.1f} | {r[6]:.2f} | {r[7]:.2f} | "
+                     f"{r[8]:.2f} | {r[9]:.2f} | {'yes' if r[10] else 'no'} | {r[11]:.1f} | {r[12]:.1f} |")
     open(os.path.join(ROOT, "reports", "scenarios.md"), "w").write("\n".join(lines) + "\n")
-    json.dump({"G4": bool(g4), "G5": bool(g5)}, open(os.path.join(ROOT, "models", "gates_scenarios.json"), "w"))
+    json.dump({"G4": bool(g4), "G5": bool(g5), "G9": bool(g9)}, open(os.path.join(ROOT, "models", "gates_scenarios.json"), "w"))
     print("\n".join(lines))

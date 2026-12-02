@@ -4,7 +4,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FORBIDDEN = {"label", "ai_real", "ru_real", "actual_arrival_h", "visit_ids", "planning_time_utc", "c3_signal",
+FORBIDDEN = {"label", "ai_real", "ru_real", "ai_outcome", "ru_outcome", "ai_actual_descriptive", "ru_actual_descriptive", "actual_arrival_h", "visit_ids", "planning_time_utc", "c3_signal",
              "c3_signal_correct", "y_hours", "mmsi"}
 
 
