@@ -7,12 +7,19 @@ Chosen hyper-parameters (time-ordered CV inside Jan–Apr): {'max_depth': 5, 'n_
 
 ## Point accuracy on the test months (G3: reported, no pass/fail)
 
+Separate CIs per method are shown below; whether one method beats the other is judged by the paired comparison after the table.
+
 MAE in hours; 95% CIs resample whole visits.
 
 | Subset | Snapshots | XGBoost | Physics ETA | Train median |
 |---|---|---|---|---|
 | All test snapshots (0–72 h) | 12,557 | 9.42 [8.73, 10.08] | 13.70 [12.55, 14.84] | 15.11 [14.50, 15.71] |
 | Scenario-relevant (ŷ ≤ 24 h) | 6,047 | 7.47 [6.38, 8.55] | 8.62 [7.01, 10.23] | 12.59 [11.95, 13.27] |
+
+**Paired comparison** (same predictions; physics MAE minus model MAE; 95% CI resamples whole visits):
+
+- Test, Jul–Aug (ŷ ≤ 24 h): the model is better by **1.15 h** [95% CI 0.57, 1.73] — the interval excludes zero.
+- Second test, Sep–Oct (ŷ ≤ 24 h): the model is better by **1.94 h** [95% CI 1.24, 2.62] — the interval excludes zero.
 
 ## 80% conformal intervals on the test months (G2)
 

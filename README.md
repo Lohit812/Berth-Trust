@@ -11,6 +11,9 @@ The rules for what to build, how to build it, how to evaluate it, and what not t
 [`SPEC.md`](SPEC.md) (v4.0). Every deviation from v1.0 is in its change log, with the reason. The git history
 shows each spec version committed before the data it governs was processed.
 
+**Start here:** [`notebooks/BerthTrust_end_to_end.ipynb`](notebooks/BerthTrust_end_to_end.ipynb) explains the
+whole project in plain language, with charts, for readers with no background in shipping or statistics.
+
 ## What is built
 
 | Part | What it does | Output |
@@ -30,7 +33,7 @@ shows each spec version committed before the data it governs was processed.
 |---|---|
 | G1 data volume | **Pass**: 1,519 visits; 323 in Jul–Aug, 282 in Sep–Oct |
 | G2 interval calibration | **Pass** on untouched Jul–Aug: coverage 0.805 [95% CI 0.774, 0.833] for ŷ ≤ 24 h (0.847 / 0.809 / 0.796 by horizon). **Also passes** on a second untouched window, Sep–Oct: 0.768 [0.735, 0.801] |
-| G3 point accuracy | Reported: model MAE 7.47 h [6.38, 8.55] vs physics 8.62 h [7.01, 10.23] (ŷ ≤ 24 h). CIs overlap: not clearly better than physics |
+| G3 point accuracy | Reported: model MAE 7.47 h vs physics 8.62 h (Jul–Aug, ŷ ≤ 24 h). Paired comparison on the same predictions: the model is better by 1.15 h [95% CI 0.57, 1.73] in Jul–Aug and 1.94 h [1.24, 2.62] in Sep–Oct. (An earlier version of this README wrongly called the difference unclear, from overlapping separate CIs; corrected 2026-12-03) |
 | G4 planner | **Pass**: CP-SAT = brute force on 200 random instances and on every scenario |
 | G5 scenario pool | **Pass**: 247 eligible planning hours (236 AI-correct, 11 AI-wrong); quotas filled |
 | G6 app | **Pass**: scripted run of all three conditions; plans identical across conditions; complete CSV |
@@ -122,7 +125,7 @@ Before the first participant, follow `prereg/filing_guide.md` in order:
   model M under stated parameter ranges (SPEC §10.4).
 - **The terminal is stylised**, and outcomes are simulated from calibrated uncertainty.
 - **Nothing here shows that a display improves real port operations.**
-- **The arrival model does not beat simple physics with confidence.**
+- **The arrival model beats simple physics only modestly** (by 1–2 h of average error), and the study does not depend on it.
 
 See SPEC §6–7 and §10.4.
 

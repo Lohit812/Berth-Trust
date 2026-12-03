@@ -1,7 +1,7 @@
 PY ?= python3
 export PYTHONPATH := src
 
-.PHONY: data build test all
+.PHONY: data build test notebook all
 data:
 	$(PY) scripts/01_download_clip.py 2024-01-01 2024-10-31
 build:
@@ -17,3 +17,6 @@ test:
 	$(PY) scripts/06_test_app.py
 	$(PY) scripts/07_validate_analysis.py
 all: data build test
+notebook:
+	$(PY) scripts/14_build_notebook.py
+	cd notebooks && $(PY) -m nbconvert --to notebook --execute --inplace BerthTrust_end_to_end.ipynb

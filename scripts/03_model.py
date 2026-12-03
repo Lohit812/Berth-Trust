@@ -54,6 +54,7 @@ if __name__ == "__main__":
              f"Pilotage offset (median harbour entry → berth arrival, train visits, n = {len(pilot)}): {pilot_offset:.2f} h.",
              f"Chosen hyper-parameters (time-ordered CV inside Jan–Apr): {best}.", "",
              "## Point accuracy on the test months (G3: reported, no pass/fail)", "",
+             "Separate CIs per method are shown below; whether one method beats the other is judged by the paired comparison after the table.", "",
              "MAE in hours; 95% CIs resample whole visits.", "",
              "| Subset | Snapshots | XGBoost | Physics ETA | Train median |", "|---|---|---|---|---|"]
     for name, sub in (("All test snapshots (0–72 h)", iv), ("Scenario-relevant (ŷ ≤ 24 h)", iv[iv["yhat"] <= 24])):
@@ -65,6 +66,14 @@ if __name__ == "__main__":
         lines.append(f"| {name} | {len(sub):,} | " + " | ".join(cells) + " |")
 
     groups = "; ".join(f"{k}: n={g['n']:,}, [{g['z_lo']:+.3f}, {g['z_hi']:+.3f}]" for k, g in cal["groups"].items())
+    # Paired comparison (same snapshots): physics MAE minus model MAE, with a visit-level bootstrap CI.
+    # Overlapping separate CIs do NOT show "no difference" for paired errors; this is the correct test.
+    paired = lambda d: float((d["physics_eta"] - d["y_hours"]).abs().mean() - (d["yhat"] - d["y_hours"]).abs().mean())  # noqa: E731
+    lines += ["", "**Paired comparison** (same predictions; physics MAE minus model MAE; 95% CI resamples whole visits):", ""]
+    for name, sub in (("Test, Jul–Aug (ŷ ≤ 24 h)", iv[iv["yhat"] <= 24]), ("Second test, Sep–Oct (ŷ ≤ 24 h)", iv_ext[iv_ext["yhat"] <= 24])):
+        lo_p, hi_p = M.visit_bootstrap(sub, paired, n_boot=1000)
+        lines.append(f"- {name}: the model is better by **{paired(sub):.2f} h** [95% CI {lo_p:.2f}, {hi_p:.2f}]"
+                     + (" — the interval excludes zero." if lo_p > 0 or hi_p < 0 else " — the interval includes zero."))
     lines += ["", "## 80% conformal intervals on the test months (G2)", "",
               f"Method **{method}** (chosen on development data, `reports/method_selection.md`). Spread = q0.90 − q0.10 from "
               f"two XGBoost quantile models (train only, floor {M.SPREAD_FLOOR_H} h). Calibration score quantiles by group: {groups}.", "",

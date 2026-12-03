@@ -129,7 +129,7 @@ There are no exclusions on response time or answer patterns.
    - v3.2 changed wording only, after a simulated walkthrough (`reports/walkthrough_simulated.md`).
 5. **The terminal is stylised.** Three berths, fixed handling times by ship length, plans executed in order
    without re-planning, and arrival errors independent across ships.
-6. **The point model is not clearly better than distance-over-speed physics:**
-   - model MAE 7.47 h [6.38, 8.55];
-   - physics 8.62 h [7.01, 10.23].
+6. **The point model beats distance-over-speed physics only modestly.** On the same predictions, its average
+   error is lower by 1.15 h [95% CI 0.57, 1.73] in Jul–Aug and 1.94 h [1.24, 2.62] in Sep–Oct (MAE 7.47 h vs
+   8.62 h in Jul–Aug). An earlier draft wrongly called the difference unclear, from overlapping separate CIs.
 7. **Participants are online-panel adults, not professional planners.**
